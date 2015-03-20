@@ -1,0 +1,49 @@
+# Deployment
+There are a variety of ways to deploy CTFd using WSGI compliant servers. The Flask documentation tries not to lean towards any software setup but there are some pitfalls to consider due to the design decisions of both Flask and these servers. The deployment configuration you choose will typically affect how many users can comfortably access your CTF. Flask deployment options are a little confusing so this page will break some of them down into simple instructions and cover the benefits or drawbacks of each option.
+
+## Flask
+The absolute simplest way to deploy CTFd merely involves running `python serve.py` to start Flask's built in debugging server. This isn't recommended for anything but debugging or a CTF with under 50 users (classroom environments). To turn off debug mode and customize the port number, [serve.py](https://github.com/isislab/CTFd/blob/master/serve.py#L3) should be modified. 
+
+## uwsgi
+In my opinion, uwsgi is probably one of the more confusing ways of deploying CTFd but it has native integration with nginx and can be used with other web server with a reverse proxy. Currently [ctfd.io](https://ctfd.io) uses nginx and uwsgi to host CTFd instances. 
+
+1. Run `pip install uwsgi`
+2. Run `uwsgi --http-socket :8080 -w CTFd:create_app()`. If you want to listen on port 80 you'll have to run the server as root and drop privileges by using uwsgi --uid and --gid switches. 
+
+
+## Tornado
+Using Tornado is not recommended as Flask is synchronous which nullifies most benefits Tornado would bring. But for those who wish to setup CTFd in a means which can sustain more users than Flask very quickly, Tornado will work just fine. 
+
+1. Run `pip install tornado` 
+
+2. Modify [`serve.py`](https://github.com/isislab/CTFd/blob/master/serve.py) as follows and run `python serve.py`: 
+
+```python
+from tornado.wsgi import WSGIContainer
+from tornado.httpserver import HTTPServer
+from tornado.ioloop import IOLoop
+from CTFd import create_app`
+
+app = create_app()
+http_server = HTTPServer(WSGIContainer(app))
+http_server.listen(5000) # Change the number here to listen on a different port
+IOLoop.instance().start()
+```
+
+## Apache + mod_wsgi
+The [Flask documentation](http://flask.pocoo.org/docs/0.10/deploying/mod_wsgi/) covers this option very well. The only exception will be that the wsgi file will look something like:
+
+```python
+import sys
+sys.path.insert(0, '/path/to/the/application')
+
+from CTFd import create_app
+application = create_app()
+```
+
+## Nginx + uwsgi
+Again the [Flask documentation](http://flask.pocoo.org/docs/0.10/deploying/uwsgi/#configuring-nginx) covers this option very well. The only difference is that the uwsgi command will look different:
+
+`uwsgi -s /tmp/uwsgi.sock -w CTFd:create_app()`
+
+Also for most situations I would use the nginx configuration that binds CTFd to the URL root.
