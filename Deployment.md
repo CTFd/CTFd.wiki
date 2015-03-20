@@ -1,4 +1,3 @@
-# Deployment
 There are a variety of ways to deploy CTFd using WSGI compliant servers. The Flask documentation tries not to lean towards any software setup but there are some pitfalls to consider due to the design decisions of both Flask and these servers. The deployment configuration you choose will typically affect how many users can comfortably access your CTF. Flask deployment options are a little confusing so this page will break some of them down into simple instructions and cover the benefits or drawbacks of each option.
 
 ## Flask
@@ -10,6 +9,7 @@ In my opinion, uwsgi is probably one of the more confusing ways of deploying CTF
 1. Run `pip install uwsgi`
 2. Run `uwsgi --http-socket :8080 -w CTFd:create_app()`. If you want to listen on port 80 you'll have to run the server as root and drop privileges by using uwsgi --uid and --gid switches. 
 
+uwsgi does not use the standard logging mechanism most Flask devs will be used to so things like print statements will not show up in the server console. Instead of a normal print statement, use `print >> sys.stderr, msg` to print to the console. You can also use the [--tolog](http://uwsgi-docs.readthedocs.org/en/latest/Logging.html) switch to force logging to a file. 
 
 ## Tornado
 Using Tornado is not recommended as Flask is synchronous which nullifies most benefits Tornado would bring. But for those who wish to setup CTFd in a means which can sustain more users than Flask very quickly, Tornado will work just fine. 
@@ -41,9 +41,13 @@ from CTFd import create_app
 application = create_app()
 ```
 
+The downside of Apache and mod_wsgi is that Apache tends to not run well on low resource web servers. I found that this option was easiest to get started with but [ctfd.io](https://ctfd.io) has since moved to nginx + uwsgi.
+
 ## Nginx + uwsgi
 Again the [Flask documentation](http://flask.pocoo.org/docs/0.10/deploying/uwsgi/#configuring-nginx) covers this option very well. The only difference is that the uwsgi command will look different:
 
 `uwsgi -s /tmp/uwsgi.sock -w CTFd:create_app()`
 
-Also for most situations I would use the nginx configuration that binds CTFd to the URL root.
+For most situations I would use the nginx configuration discussed that binds CTFd to the URL root.
+
+I've found that nginx and uwsgi keep resource usage lower. But setting up uwsgi seemed rather confusing to me coming from mostly setting up Apache web servers. 
