@@ -44,9 +44,9 @@ application = create_app()
 The downside of Apache and mod_wsgi is that Apache tends to not run well on low resource web servers. I found that this option was easiest to get started with but [ctfd.io](https://ctfd.io) has since moved to nginx + uwsgi.
 
 ## Nginx + uwsgi
-Again the [Flask documentation](http://flask.pocoo.org/docs/0.10/deploying/uwsgi/#configuring-nginx) covers this option very well. The only difference is that the uwsgi command will look different:
+Again the [Flask documentation](http://flask.pocoo.org/docs/0.10/deploying/uwsgi/#configuring-nginx) covers this option very well. The only difference is that the uwsgi command will look different, run the following in the directory of serve.py:
 
-`uwsgi -s /tmp/uwsgi.sock -w CTFd:create_app()`
+`uwsgi -s /tmp/uwsgi.sock -w CTFd:create_app`
 
 For most situations I would use the nginx configuration discussed that binds CTFd to the URL root.
 
