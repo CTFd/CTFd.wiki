@@ -3,6 +3,14 @@ There are a variety of ways to deploy CTFd using WSGI compliant servers. The Fla
 ## Flask
 The absolute simplest way to deploy CTFd merely involves running `python serve.py` to start Flask's built in debugging server. This isn't recommended for anything but debugging or a CTF with under 50 users (classroom environments). To turn off debug mode and customize the port number, [serve.py](https://github.com/isislab/CTFd/blob/master/serve.py#L3) should be modified. 
 
+## gunicorn
+gunicorn is most likely the easiest yet performant method of deploying CTFd. It is used by the associated [Dockerfile](https://github.com/isislab/CTFd/blob/master/Dockerfile) in the repo. 
+
+1. Run `pip install gunicorn`
+2. Run `gunicorn --bind 0.0.0.0:8000 -w 4 CTFd:create_app()`
+
+While gunicorn and uwsgi are similar, gunicorn is far easier to configure and is arguably all most CTFs need. 
+
 ## uwsgi
 In my opinion, uwsgi is probably one of the more confusing ways of deploying CTFd but it has native integration with nginx and can be used with other web server with a reverse proxy. Currently [ctfd.io](https://ctfd.io) uses nginx and uwsgi to host CTFd instances. 
 
@@ -15,18 +23,17 @@ uwsgi does not use the standard logging mechanism most Flask devs will be used t
 Using Tornado is not recommended as Flask is synchronous which nullifies most benefits Tornado would bring. But for those who wish to setup CTFd in a means which can sustain more users than Flask very quickly, Tornado will work just fine. 
 
 1. Run `pip install tornado` 
-
 2. Modify [`serve.py`](https://github.com/isislab/CTFd/blob/master/serve.py) as follows and run `python serve.py`: 
 
 ```python
 from tornado.wsgi import WSGIContainer
 from tornado.httpserver import HTTPServer
 from tornado.ioloop import IOLoop
-from CTFd import create_app`
+from CTFd import create_app
 
 app = create_app()
 http_server = HTTPServer(WSGIContainer(app))
-http_server.listen(5000) # Change the number here to listen on a different port
+http_server.listen(8080) # Change the number here to listen on a different port
 IOLoop.instance().start()
 ```
 
