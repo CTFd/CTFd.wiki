@@ -7,7 +7,7 @@ The absolute simplest way to deploy CTFd merely involves running `python serve.p
 gunicorn is most likely the easiest yet performant method of deploying CTFd. It is used by the associated [Dockerfile](https://github.com/isislab/CTFd/blob/master/Dockerfile) in the repo. 
 
 1. Run `pip install gunicorn`
-2. Run `gunicorn --bind 0.0.0.0:8000 -w 4 CTFd:create_app()`
+2. Run `gunicorn --bind 0.0.0.0:8000 -w 1 "CTFd:create_app()"`
 
 While gunicorn and uwsgi are similar, gunicorn is far easier to configure and is arguably all most CTFs need. 
 
