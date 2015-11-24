@@ -16,7 +16,7 @@ This will run gunicorn in the foreground.
 ##### Second method
 
 1. Install gunicorn from apt repository: `sudo apt-get install gunicorn`
-2. Create gunicorn config file for CTFd:
+2. Create gunicorn config file for CTFd: `sudo vim /etc/gunicorn.d/ctfd`
 
 <pre>CONFIG = {
     'mode': 'wsgi',
