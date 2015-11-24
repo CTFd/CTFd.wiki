@@ -36,7 +36,7 @@ This will run gunicorn in the foreground.
 
 Start the gunicorn service: `service gunicorn start`
 
-This will run gunicorn in the background as a service. 
+This will run gunicorn in the background as a service. Ensure the correct file permissions are set, so that the above user set in the config file can access CTFd files. 
 
 While gunicorn and uwsgi are similar, gunicorn is far easier to configure and is arguably all most CTFs need. 
 
