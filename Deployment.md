@@ -4,10 +4,39 @@ There are a variety of ways to deploy CTFd using WSGI compliant servers. The Fla
 The absolute simplest way to deploy CTFd merely involves running `python serve.py` to start Flask's built in debugging server. This isn't recommended for anything but debugging or a CTF with under 50 users (classroom environments). To turn off debug mode and customize the port number, [serve.py](https://github.com/isislab/CTFd/blob/master/serve.py#L3) should be modified. 
 
 ## gunicorn
-gunicorn is most likely the easiest yet performant method of deploying CTFd. It is used by the associated [Dockerfile](https://github.com/isislab/CTFd/blob/master/Dockerfile) in the repo. 
+gunicorn is most likely the easiest yet performant method of deploying CTFd. It is used by the associated [Dockerfile](https://github.com/isislab/CTFd/blob/master/Dockerfile) in the repo. There are two ways to deploy it:
 
-1. Run `pip install gunicorn`
+##### First method
+
+1. Install gunicorn from pip: `pip install gunicorn`
 2. Run `gunicorn --bind 0.0.0.0:8000 -w 1 "CTFd:create_app()"`
+
+This will run gunicorn in the foreground. 
+
+##### Second method
+
+1. Install gunicorn from apt repository: `sudo apt-get install gunicorn`
+2. Create gunicorn config file for CTFd:
+
+<pre>CONFIG = {
+    'mode': 'wsgi',
+    'working_dir': '/path/to/CTFd',
+      'python': '/usr/bin/python',
+    'user': 'daemon',
+    'group': 'daemon',
+    'args': (
+        '--bind=0.0.0.0:8000',
+        '--workers=1',
+        '--umask=0027',
+        '--log-level=info',
+        '--access-logfile=/var/log/gunicorn/ctfd_access.log',
+        'CTFd:create_app()',
+    ),
+}</pre>
+
+Start the gunicorn service: `service gunicorn start`
+
+This will run gunicorn in the background as a service. 
 
 While gunicorn and uwsgi are similar, gunicorn is far easier to configure and is arguably all most CTFs need. 
 
