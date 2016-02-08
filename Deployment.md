@@ -16,7 +16,7 @@ Before running the server you must go into your database software and create the
 The absolute simplest way to deploy CTFd merely involves running `python serve.py` to start Flask's built in debugging server. This isn't recommended for anything but debugging or a CTF with under 50 users (classroom environments). To turn off debug mode and customize the port number, [serve.py](https://github.com/isislab/CTFd/blob/master/serve.py#L3) should be modified. 
 
 ## gunicorn
-gunicorn is most likely the easiest yet performant method of deploying CTFd. It is used by the associated [Dockerfile](https://github.com/isislab/CTFd/blob/master/Dockerfile) in the repo. There are two ways to deploy it:
+gunicorn is most likely the easiest yet performant method of deploying CTFd. It is used by the associated [Dockerfile](https://github.com/isislab/CTFd/blob/master/Dockerfile) in the repo. Currently [ctfd.io](https://ctfd.io) uses nginx and uwsgi to host CTFd instances. There are two ways to deploy it:
 
 ##### First method
 
@@ -53,7 +53,7 @@ This will run gunicorn in the background as a service. Ensure the correct file p
 While gunicorn and uwsgi are similar, gunicorn is far easier to configure and is arguably all most CTFs need. 
 
 ## uwsgi
-In my opinion, uwsgi is probably one of the more confusing ways of deploying CTFd but it has native integration with nginx and can be used with other web server with a reverse proxy. Currently [ctfd.io](https://ctfd.io) uses nginx and uwsgi to host CTFd instances. 
+In my opinion, uwsgi is probably one of the more confusing ways of deploying CTFd but it has native integration with nginx and can be used with other web server with a reverse proxy. 
 
 1. Run `pip install uwsgi`
 2. Run `uwsgi --http-socket :8080 -w CTFd:create_app()`. If you want to listen on port 80 you'll have to run the server as root and drop privileges by using uwsgi --uid and --gid switches. 
