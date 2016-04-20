@@ -10,8 +10,6 @@ For MySQL the following example can be modified and used:
 
 `mysql://root:<YOUR_PASSWORD_HERE>@localhost/ctfd`
 
-Before running the server you must go into your database software and create the correct database. In the above example it is called `ctfd` so run `CREATE DATABASE ctfd`.
-
 ## Flask
 The absolute simplest way to deploy CTFd merely involves running `python serve.py` to start Flask's built in debugging server. This isn't recommended for anything but debugging or a CTF with under 50 users (classroom environments). To turn off debug mode and customize the port number, [serve.py](https://github.com/isislab/CTFd/blob/master/serve.py#L3) should be modified. 
 
