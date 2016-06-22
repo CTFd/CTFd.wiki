@@ -40,8 +40,7 @@ Based off ``serve.py``, we're going to make another python script for serving in
 
 Then, add the following location block to the nginx configuration:
 
-    location = /ctf { rewrite ^ /ctf/; }
-    location /ctf {
+    location /ctf/ {
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -91,8 +90,7 @@ Enable it:
 
 Add the following to your nginx configuration, modifying the alias line as appropriate:
 
-    location = /ctf { rewrite ^ /ctf/; }
-    location /ctf { 
+    location /ctf/ { 
         include uwsgi_params;
         uwsgi_pass unix:/run/uwsgi/app/ctfd/socket;
     }
