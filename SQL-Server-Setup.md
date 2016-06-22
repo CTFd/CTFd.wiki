@@ -8,11 +8,11 @@ It works out of the box!  You're done!
 PostgreSQL
 ----------
 
-1. Install necessary packages.  For example, on debian:
+1) Install necessary packages.  For example, on debian:
 
-    # aptitude install postgresql psycopg2
+    $ aptitude install postgresql psycopg2
 
-2. Create a database and user for CTFd:
+2) Create a database and user for CTFd:
 
     $ sudo -u postgres psql
     postgres=# CREATE USER ctfdbuser WITH ENCRYPTED PASSWORD 'foobar';
@@ -20,7 +20,7 @@ PostgreSQL
     postgres=# GRANT ALL PRIVILEGES ON DATABASE ctfdb TO ctfdbuser;
     postgres=# \q
 
-3.  Modify the connection string in ``CTFd/config.py``:
+3)  Modify the connection string in ``CTFd/config.py``:
 
     SQLALCHEMY_DATABASE_URI = 'postgresql://ctfdbuser:foobar@localhost/ctfdb'
 
