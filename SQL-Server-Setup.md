@@ -10,7 +10,7 @@ PostgreSQL
 
 1) Install necessary packages.  For example, on debian:
 
-    $ aptitude install postgresql psycopg2
+    # aptitude install postgresql psycopg2
 
 2) Create a database and user for CTFd:
 
