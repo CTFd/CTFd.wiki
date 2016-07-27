@@ -1,4 +1,4 @@
-![CTFd logo](https://raw.githubusercontent.com/isislab/CTFd/master/CTFd/static/img/logo.png)
+![CTFd logo](https://raw.githubusercontent.com/isislab/CTFd/master/CTFd/static/original/img/logo.png)
 
 **Welcome to CTFd** - the easy to use CTF framework that powers CSAW CTF. 
 
