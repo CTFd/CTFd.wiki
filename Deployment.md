@@ -1,5 +1,7 @@
 There are a variety of ways to deploy CTFd using WSGI compliant servers. The Flask documentation tries not to lean towards any software setup but there are some pitfalls to consider due to the design decisions of both Flask and these servers. The deployment configuration you choose will typically affect how many users can comfortably access your CTF. Flask deployment options are a little confusing so this page will break some of them down into simple instructions and cover the benefits or drawbacks of each option.
 
+Also, you are recommended to use multiple worker/processes for whichever method you choose, since a single worker is rarely enough for more than a dozen users.
+
 # Database
 
 In [CTFd/config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py) the SQLALCHEMY_DATABASE_URI setting should be modified to support a database that is more performant than sqlite. My personal suggestion is MySQL or MariaDB but PostgreSQL will work just fine. The associated documentation from SQLAlchemy is [here](http://docs.sqlalchemy.org/en/latest/core/engines.html#database-urls) and the database uri follows the following format:
@@ -54,7 +56,7 @@ While gunicorn and uwsgi are similar, gunicorn is far easier to configure and is
 In my opinion, uwsgi is probably one of the more confusing ways of deploying CTFd but it has native integration with nginx and can be used with other web server with a reverse proxy. 
 
 1. Run `pip install uwsgi`
-2. Run `uwsgi --http-socket :8080 -w CTFd:create_app()`. If you want to listen on port 80 you'll have to run the server as root and drop privileges by using uwsgi --uid and --gid switches. 
+2. Run `uwsgi --http-socket :8080 -w CTFd:create_app() -p 4`. If you want to listen on port 80 you'll have to run the server as root and drop privileges by using uwsgi --uid and --gid switches. Also, adjust the `-p 4` to some appropriate value, it denotes the number of processes/workers to use for serving content. `uwsgi` documentation recommends `2*number of processors+1` for this.
 
 uwsgi does not use the standard logging mechanism most Flask devs will be used to so things like print statements will not show up in the server console. Instead of a normal print statement, use `print >> sys.stderr, msg` to print to the console. You can also use the [--tolog](http://uwsgi-docs.readthedocs.org/en/latest/Logging.html) switch to force logging to a file. 
 
