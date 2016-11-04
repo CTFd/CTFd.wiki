@@ -16,7 +16,7 @@ For MySQL the following example can be modified and used:
 The absolute simplest way to deploy CTFd merely involves running `python serve.py` to start Flask's built in debugging server. This isn't recommended for anything but debugging or a CTF with under 50 users (classroom environments). To turn off debug mode and customize the port number, [serve.py](https://github.com/isislab/CTFd/blob/master/serve.py#L3) should be modified. 
 
 ## gunicorn
-gunicorn is most likely the easiest yet performant method of deploying CTFd. It is used by the associated [Dockerfile](https://github.com/isislab/CTFd/blob/master/Dockerfile) in the repo. Currently [ctfd.io](https://ctfd.io) uses nginx and uwsgi to host CTFd instances. There are two ways to deploy it:
+gunicorn is most likely the easiest yet performant method of deploying CTFd. It is used by the associated [Dockerfile](https://github.com/isislab/CTFd/blob/master/Dockerfile) in the repo. Currently [ctfd.io](https://ctfd.io) uses nginx and gunicorn to host CTFd instances. There are two ways to deploy it:
 
 ##### First method
 
@@ -57,6 +57,8 @@ In my opinion, uwsgi is probably one of the more confusing ways of deploying CTF
 
 1. Run `pip install uwsgi`
 2. Run `uwsgi --http-socket :8080 -w CTFd:create_app() -p 4`. If you want to listen on port 80 you'll have to run the server as root and drop privileges by using uwsgi --uid and --gid switches. Also, adjust the `-p 4` to some appropriate value, it denotes the number of processes/workers to use for serving content. `uwsgi` documentation recommends `2*number of processors+1` for this.
+
+Some individuals have reported that the SQLAlchemy Session is not thread safe meaning that you should probably run `uwsgi` with `--threads 1`
 
 uwsgi does not use the standard logging mechanism most Flask devs will be used to so things like print statements will not show up in the server console. Instead of a normal print statement, use `print >> sys.stderr, msg` to print to the console. You can also use the [--tolog](http://uwsgi-docs.readthedocs.org/en/latest/Logging.html) switch to force logging to a file. 
 
