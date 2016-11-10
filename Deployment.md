@@ -23,6 +23,15 @@ In order to use a redis caching server you'll need to change the [CACHE_TYPE](ht
 ## Flask
 The absolute simplest way to deploy CTFd merely involves running `python serve.py` to start Flask's built in debugging server. This isn't recommended for anything but debugging or a CTF with under 50 users (classroom environments). To turn off debug mode and customize the port number, [serve.py](https://github.com/isislab/CTFd/blob/master/serve.py#L3) should be modified. 
 
+## Docker
+
+You can use also docker-compose and docker to build a CTFd container:
+
+1. `pip install docker-compose`
+2. `git clone https://github.com/isislab/CTFd.git`
+3. `cd CTFd`
+4. `docker-compose up`
+
 ## gunicorn
 gunicorn is most likely the easiest yet performant method of deploying CTFd. It is used by the associated [Dockerfile](https://github.com/isislab/CTFd/blob/master/Dockerfile) in the repo. Currently [ctfd.io](https://ctfd.io) uses nginx and gunicorn to host CTFd instances. There are two ways to deploy it:
 
