@@ -1,7 +1,7 @@
 Introduction
 ------------
 
-This page documents how to set up CTFd to run on a subdirectory.  I will assume that you are using nginx as your main server, and give examples for running from raw python (e.g. debug mode) and uWSGI.  All examples will use ``/ctf`` as the directory to mount CTFd on - feel free to ``s|/ctf|/[a-zA-Z0-9%/]+|g`` - and /var/www/ctfd as the location of the ctfd source code (again, modify as appropriate).
+This page documents how to set up CTFd to run on a subdirectory.  I will assume that you are using nginx as your main server, and give examples for running from raw python (e.g. debug mode) and uWSGI.  All examples will use ``/ctf`` as the directory to mount CTFd on — feel free to ``s|/ctf|/[a-zA-Z0-9%/]+|g`` — and use `/var/www/ctfd` as the location of the ctfd source code (again, modify as appropriate).
 
 CTFd Configuration
 ------------------
@@ -15,6 +15,7 @@ Running in Debug Mode
 
 Based off ``serve.py``, we're going to make another python script for serving in debug mode behind the nginx reverse proxy.  This code is based on [this](http://flask.pocoo.org/snippets/35/) middleware:
 
+```
     from CTFd import create_app
     
     class ReverseProxied(object):
@@ -37,9 +38,11 @@ Based off ``serve.py``, we're going to make another python script for serving in
     app = create_app()
     app.wsgi_app = ReverseProxied(app.wsgi_app)
     app.run(debug=True, host="0.0.0.0", port=4000)
+```
 
 Then, add the following location block to the nginx configuration:
 
+```
     location /ctf/ {
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -48,6 +51,7 @@ Then, add the following location block to the nginx configuration:
         proxy_set_header X-Script-Name /ctf;
         proxy_pass http://127.0.0.1:4000;
     }
+```
 
 Restart nginx, run ``python debug.py``, and you should be good!
 
@@ -58,15 +62,18 @@ In a production environment, you'll probably want to use a more efficient server
 
 First, install the necessary uWSGI packages:
 
-    # aptitude install uwsgi uwsgi-plugin-python
+    `# aptitude install uwsgi uwsgi-plugin-python`
 
 Create a simple ``wsgi.py`` file in your CTFd directory for a production server:
 
+```
     from CTFd import create_app
     app = create_app()
+```
 
 Then, create a file at ``/etc/uwsgi/apps-available/ctfd.ini`` and fill it with the following, modifying the ``chdir`` and ``mount`` options as appropriate:
 
+```
     [uwsgi]
     plugin = python
     module = wsgi
@@ -82,14 +89,18 @@ Then, create a file at ``/etc/uwsgi/apps-available/ctfd.ini`` and fill it with t
     callable = app
     mount = /ctf=wsgi.py
     manage-script-name = true
+```
 
 Enable it:
 
+```
     # cd /etc/uwsgi/apps-enabled
     # ln -s ../apps-available/ctfd.ini
+```
 
 Add the following to your nginx configuration, modifying the alias line as appropriate:
 
+```
     location /ctf/ { 
         include uwsgi_params;
         uwsgi_pass unix:/run/uwsgi/app/ctfd/socket;
@@ -103,10 +114,13 @@ Add the following to your nginx configuration, modifying the alias line as appro
     location /ctf/static {
         alias /var/www/ctfd/CTFd/static;
     }
+```
 
 Then, all you should need to do is to restart the nginx and uwsgi services:
 
+```
     # service nginx restart
     # service uwsgi restart
+```
 
-Main server log will be located in ``/var/log/uwsgi/app/ctfd.log``
+The main server log will be located in ``/var/log/uwsgi/app/ctfd.log``
