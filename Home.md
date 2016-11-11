@@ -1,6 +1,6 @@
 ![CTFd logo](https://raw.githubusercontent.com/isislab/CTFd/master/CTFd/static/original/img/logo.png)
 
-**Welcome to CTFd** - the easy to use CTF framework that powers CSAW CTF. 
+**Welcome to CTFd** — the easy to use CTF framework that powers CSAW CTF. 
 
 This wiki is where you can find information on deploying CTFd and efficiently running your CTF.
 
@@ -8,19 +8,19 @@ This wiki is where you can find information on deploying CTFd and efficiently ru
  1. `./prepare.sh` to install dependencies using apt.
  2. Modify [CTFd/config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py) to your liking.
  3. Use `python serve.py` in a terminal to drop into debug mode.
- 4. [Here](http://flask.pocoo.org/docs/0.10/deploying/) are some Flask deployment options
+ 4. [Here](http://flask.pocoo.org/docs/0.10/deploying/) are some Flask deployment options.
 
 **CTFTime Integration:**
 
-CTFd supports the [CTFTime minimal scoreboard feed feature](https://ctftime.org/json-scoreboard-feed) by keeping the `/scores` endpoint inline with the CTFTime requirements. This means that you merely need to provide CTFTime `http://<CTF_URL>/scores` for CTFTime to have your CTF's scoreboard. `/scores` is also used by CTFd for it's own scoreboard updates. 
+CTFd supports the [CTFTime minimal scoreboard feed feature](https://ctftime.org/json-scoreboard-feed) by keeping the `/scores` endpoint inline with the CTFTime requirements. This means that you merely need to provide CTFTime `http://<CTF_URL>/scores` for CTFTime to have your CTF's scoreboard. `/scores` is also used by CTFd for its own scoreboard updates. 
 
 **Plugins**
 
-CTFd supports for the loading of plugins which can modify the Flask app without modifying the main application. These can be dropped into [the plugins folder](https://github.com/isislab/CTFd/tree/master/CTFd/plugins) which will be loaded on application start. 
+CTFd supports the loading of plugins which can modify the Flask app without modifying the main application. These can be dropped into [the plugins folder](https://github.com/isislab/CTFd/tree/master/CTFd/plugins) which will be loaded on application start. 
 
 Here are some example plugins:
 * [CTFd Amazon S3 Plugin](https://github.com/ColdHeat/CTFd-S3-plugin)
 
 **Themes**
 
-CTFd supports themes! None aside from the original theme are currently in existence but if you are to modify the original theme and throw it into the [static](https://github.com/isislab/CTFd/tree/master/CTFd/static) and [templates](https://github.com/isislab/CTFd/tree/master/CTFd/templates) folders and you will be able to change the theme from the admin panel. The admin panel itself can also be themed. 
+CTFd supports themes! None aside from the original theme are currently in existence but if you are to modify the original theme and throw it into the [static](https://github.com/isislab/CTFd/tree/master/CTFd/static) and [templates](https://github.com/isislab/CTFd/tree/master/CTFd/templates) folders, you will be able to change the theme from the admin panel. The admin panel itself can also be themed. 
