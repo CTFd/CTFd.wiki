@@ -1,10 +1,10 @@
-There are a variety of ways to deploy CTFd using WSGI compliant servers. The Flask documentation tries not to lean towards any software setup but there are some pitfalls to consider due to the design decisions of both Flask and these servers. The deployment configuration you choose will typically affect how many users can comfortably access your CTF. Flask deployment options are a little confusing so this page will break some of them down into simple instructions and cover the benefits or drawbacks of each option.
+There are a variety of ways to deploy CTFd using WSGI compliant servers. The Flask documentation tries not to lean towards any software setup, but there are some pitfalls to consider due to the design decisions of both Flask and these servers. The deployment configuration you choose will typically affect how many users can comfortably access your CTF. Flask deployment options are a little confusing so this page will break some of them down into simple instructions and cover the benefits or drawbacks of each option.
 
-Also, you are recommended to use multiple worker/processes for whichever method you choose, since a single worker is rarely enough for more than a dozen users.
+Also, we recommended using multiple worker/processes for whichever method you choose, since a single worker is rarely enough for more than a dozen users.
 
 # Database
 
-In [CTFd/config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py) the SQLALCHEMY_DATABASE_URI setting should be modified to support a database that is more performant than sqlite. My personal suggestion is MySQL or MariaDB but PostgreSQL will work just fine. The associated documentation from SQLAlchemy is [here](http://docs.sqlalchemy.org/en/latest/core/engines.html#database-urls) and the database uri follows the following format:
+In [CTFd/config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py) the SQLALCHEMY_DATABASE_URI setting should be modified to support a database that is more performant than sqlite. My personal suggestion is MySQL or MariaDB, but PostgreSQL will work just fine. The associated documentation from SQLAlchemy is [here](http://docs.sqlalchemy.org/en/latest/core/engines.html#database-urls) and the database URI follows the following format:
 
 `dialect+driver://username:password@host:port/database`
 
@@ -14,14 +14,14 @@ For MySQL the following example can be modified and used:
 
 # Caching Server
 
-CTFd makes use of [Flask-Caching](https://pythonhosted.org/Flask-Caching/) to implement it's caching logic. In [config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py#L35-L37) you can set the caching server with the following syntax:
+CTFd makes use of [Flask-Caching](https://pythonhosted.org/Flask-Caching/) to implement its caching logic. In [config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py#L35-L37) you can set the caching server with the following syntax:
 
 `redis://user:password@localhost:6379/2`
 
 In order to use a redis caching server you'll need to change the [CACHE_TYPE](https://github.com/isislab/CTFd/blob/master/CTFd/config.py#L35) in use from `simple` to `redis`
 
 ## Flask
-The absolute simplest way to deploy CTFd merely involves running `python serve.py` to start Flask's built in debugging server. This isn't recommended for anything but debugging or a CTF with under 50 users (classroom environments). To turn off debug mode and customize the port number, [serve.py](https://github.com/isislab/CTFd/blob/master/serve.py#L3) should be modified. 
+The absolute simplest way to deploy CTFd merely involves running `python serve.py` to start Flask's built-in debugging server. This isn't recommended for anything but debugging or a CTF with under 50 users (classroom environments). To turn off debug mode and customize the port number, [serve.py](https://github.com/isislab/CTFd/blob/master/serve.py#L3) should be modified. 
 
 ## Docker
 
@@ -63,19 +63,19 @@ This will run gunicorn in the foreground.
     ),
 }</pre>
 
-Start the gunicorn service: `service gunicorn start`
+3. Start the gunicorn service: `service gunicorn start`
 
 This will run gunicorn in the background as a service. Ensure the correct file permissions are set, so that the above user set in the config file can access CTFd files. 
 
 While gunicorn and uwsgi are similar, gunicorn is far easier to configure and is arguably all most CTFs need. 
 
 ## uwsgi
-In my opinion, uwsgi is probably one of the more confusing ways of deploying CTFd but it has native integration with nginx and can be used with other web server with a reverse proxy. 
+In my opinion, uwsgi is probably one of the more confusing ways of deploying CTFd, but it has native integration with nginx and can be used with other web server with a reverse proxy. 
 
 1. Run `pip install uwsgi`
 2. Run `uwsgi --http-socket :8080 -w CTFd:create_app() -p 4`. If you want to listen on port 80 you'll have to run the server as root and drop privileges by using uwsgi --uid and --gid switches. Also, adjust the `-p 4` to some appropriate value, it denotes the number of processes/workers to use for serving content. `uwsgi` documentation recommends `2*number of processors+1` for this.
 
-Some individuals have reported that the SQLAlchemy Session is not thread safe meaning that you should probably run `uwsgi` with `--threads 1`
+Some individuals have reported that the SQLAlchemy Session is not thread safe, meaning that you should probably run `uwsgi` with `--threads 1`
 
 uwsgi does not use the standard logging mechanism most Flask devs will be used to so things like print statements will not show up in the server console. Instead of a normal print statement, use `print >> sys.stderr, msg` to print to the console. You can also use the [--tolog](http://uwsgi-docs.readthedocs.org/en/latest/Logging.html) switch to force logging to a file. 
 
