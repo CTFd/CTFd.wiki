@@ -14,11 +14,11 @@ For MySQL the following example can be modified and used:
 
 # Caching Server
 
-CTFd makes use of [Flask-Caching](https://pythonhosted.org/Flask-Caching/) to implement its caching logic. In [config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py#L35-L37) you can set the caching server with the following syntax:
+CTFd makes use of [Flask-Caching](https://pythonhosted.org/Flask-Caching/) to implement its caching logic. In [config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py#L127-L129) you can set the caching server with the following syntax:
 
 `redis://user:password@localhost:6379/2`
 
-In order to use a redis caching server you'll need to change the [CACHE_TYPE](https://github.com/isislab/CTFd/blob/master/CTFd/config.py#L35) in use from `simple` to `redis`
+In order to use a redis caching server you'll need to change the [CACHE_TYPE](https://github.com/isislab/CTFd/blob/master/CTFd/config.py#L127) in use from `simple` to `redis`
 
 ## Flask
 The absolute simplest way to deploy CTFd merely involves running `python serve.py` to start Flask's built-in debugging server. This isn't recommended for anything but debugging or a CTF with under 50 users (classroom environments). To turn off debug mode and customize the port number, [serve.py](https://github.com/isislab/CTFd/blob/master/serve.py#L3) should be modified. 
