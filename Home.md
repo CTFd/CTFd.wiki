@@ -9,7 +9,7 @@ This wiki is where you can find information on deploying CTFd and efficiently ru
  2. Modify [CTFd/config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py) to your liking.
  3. Use `python serve.py` in a terminal to drop into debug mode.
  4. [Here](http://flask.pocoo.org/docs/0.10/deploying/) are some Flask deployment options.
- 5. [Here](https://github.com/isislab/CTFd/wiki/Deployment) are some deployment options for CTFd deployment options.
+ 5. [Here](https://github.com/isislab/CTFd/wiki/Deployment) are some deployment options for CTFd.
 
 **CTFTime Integration:**
 
