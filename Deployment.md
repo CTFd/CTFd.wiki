@@ -10,7 +10,7 @@ In [CTFd/config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py) 
 
 For MySQL the following example can be modified and used:
 
-`mysql://root:<YOUR_PASSWORD_HERE>@localhost/ctfd`
+`mysql+pymysql://root:<YOUR_PASSWORD_HERE>@localhost/ctfd`
 
 # Caching Server
 
