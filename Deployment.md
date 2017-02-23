@@ -2,6 +2,14 @@ There are a variety of ways to deploy CTFd using WSGI compliant servers. The Fla
 
 Also, we recommended using multiple worker/processes for whichever method you choose, since a single worker is rarely enough for more than a dozen users.
 
+# The Secret Key
+
+CTFd [automatically generates a secret session](https://github.com/isislab/CTFd/blob/master/CTFd/config.py#L5-L11) for itself named `.ctfd_secret_key`. This key is by default not committed into git by `.gitignore`. It is important that if for some reason you start to deploy CTFd on multiple servers that you either override this default value with a hardcoded value or you commit the `.ctfd_secret_key` into your source repository. 
+
+To generate a secret key to replace in [config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py#L26) you can run the following command: 
+
+`python -c "import os; print repr(os.urandom(32))"`
+
 # Database
 
 In [CTFd/config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py) the SQLALCHEMY_DATABASE_URI setting should be modified to support a database that is more performant than sqlite. My personal suggestion is MySQL or MariaDB, but PostgreSQL will work just fine. The associated documentation from SQLAlchemy is [here](http://docs.sqlalchemy.org/en/latest/core/engines.html#database-urls) and the database URI follows the following format:
