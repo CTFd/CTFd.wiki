@@ -28,12 +28,18 @@ CTFd makes use of [Flask-Caching](https://pythonhosted.org/Flask-Caching/) to im
 
 In order to use a redis caching server you'll need to change the [CACHE_TYPE](https://github.com/isislab/CTFd/blob/master/CTFd/config.py#L127) in use from `simple` to `redis`
 
+# Deployment
+
+Once you have appropriately configured the secret key, database, caching server, and any other configuration values, you are ready to deploy CTFd using one of the following options. 
+
 ## Flask
 The absolute simplest way to deploy CTFd merely involves running `python serve.py` to start Flask's built-in debugging server. This isn't recommended for anything but debugging or a CTF with under 50 users (classroom environments). To turn off debug mode and customize the port number, [serve.py](https://github.com/isislab/CTFd/blob/master/serve.py#L3) should be modified. 
 
 ## Docker
 
 You can use also docker-compose and docker to build a CTFd container:
+
+*In order to use docker-compose you will need a recent version of [Docker](https://docs.docker.com/engine/installation/)*
 
 1. `pip install docker-compose`
 2. `git clone https://github.com/isislab/CTFd.git`
@@ -43,21 +49,24 @@ You can use also docker-compose and docker to build a CTFd container:
 *Note*: If you run into errors, try `docker-compose build --no-cache` and then `docker-compose up`
 
 ## gunicorn
+
 gunicorn is most likely the easiest yet performant method of deploying CTFd. It is used by the associated [Dockerfile](https://github.com/isislab/CTFd/blob/master/Dockerfile) in the repo. Currently [ctfd.io](https://ctfd.io) uses nginx and gunicorn to host CTFd instances. There are two ways to deploy it:
 
-##### First method
+##### Foreground
 
 1. Install gunicorn from pip: `pip install gunicorn`
 2. Run `gunicorn --bind 0.0.0.0:8000 -w 1 "CTFd:create_app()"`
 
 This will run gunicorn in the foreground. 
 
-##### Second method
+##### Background
 
 1. Install gunicorn from apt repository: `sudo apt-get install gunicorn`
 2. Create gunicorn config file for CTFd: `sudo vim /etc/gunicorn.d/ctfd`
 
-<pre>CONFIG = {
+
+```
+CONFIG = {
     'mode': 'wsgi',
     'working_dir': '/path/to/CTFd',
       'python': '/usr/bin/python',
@@ -71,7 +80,8 @@ This will run gunicorn in the foreground.
         '--access-logfile=/var/log/gunicorn/ctfd_access.log',
         'CTFd:create_app()',
     ),
-}</pre>
+}
+```
 
 3. Start the gunicorn service: `service gunicorn start`
 
@@ -80,16 +90,21 @@ This will run gunicorn in the background as a service. Ensure the correct file p
 While gunicorn and uwsgi are similar, gunicorn is far easier to configure and is arguably all most CTFs need. 
 
 ## uwsgi
+
 In my opinion, uwsgi is probably one of the more confusing ways of deploying CTFd, but it has native integration with nginx and can be used with other web server with a reverse proxy. 
 
 1. Run `pip install uwsgi`
-2. Run `uwsgi --http-socket :8080 -w CTFd:create_app() -p 4`. If you want to listen on port 80 you'll have to run the server as root and drop privileges by using uwsgi --uid and --gid switches. Also, adjust the `-p 4` to some appropriate value, it denotes the number of processes/workers to use for serving content. `uwsgi` documentation recommends `2*number of processors+1` for this.
+2. Run `uwsgi --http-socket :8080 -w CTFd:create_app() -p 4`. 
+3. Adjust the `-p 4` switch to some appropriate value, it denotes the number of processes/workers to use for serving content. `uwsgi` documentation recommends `2*number of processors+1` for this.
 
-Some individuals have reported that the SQLAlchemy Session is not thread safe, meaning that you should probably run `uwsgi` with `--threads 1`
+Some individuals have reported that the SQLAlchemy Session in CTFd is not thread safe, meaning that you should probably run `uwsgi` with `--threads 1`
 
-uwsgi does not use the standard logging mechanism most Flask devs will be used to so things like print statements will not show up in the server console. Instead of a normal print statement, use `print >> sys.stderr, msg` to print to the console. You can also use the [--tolog](http://uwsgi-docs.readthedocs.org/en/latest/Logging.html) switch to force logging to a file. 
+uwsgi does not use the standard logging mechanism most Flask devs will be used to so things like print statements will not show up in the server console. 
+
+Instead of a normal print statement, use `print >> sys.stderr, msg` to print to the console. You can also use the [--tolog](http://uwsgi-docs.readthedocs.org/en/latest/Logging.html) switch to force logging to a file. 
 
 ## Tornado
+
 Using Tornado is not recommended as Flask is synchronous which nullifies most benefits Tornado would bring. But for those who wish to setup CTFd in a means which can sustain more users than Flask very quickly, Tornado will work just fine. 
 
 1. Run `pip install tornado` 
