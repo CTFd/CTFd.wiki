@@ -52,7 +52,7 @@ You can use also docker-compose and docker to build a CTFd container:
 
 ## gunicorn
 
-gunicorn is most likely the easiest yet performant method of deploying CTFd. It is used by the associated [Dockerfile](https://github.com/isislab/CTFd/blob/master/Dockerfile) in the repo. Currently [ctfd.io](https://ctfd.io) uses nginx and gunicorn to host CTFd instances. 
+gunicorn is most likely the easiest yet performant method of deploying CTFd. It is used by the associated [Docker entrypoint file](https://github.com/CTFd/CTFd/blob/master/docker-entrypoint.sh#L15) in the repo. Currently [ctfd.io](https://ctfd.io) uses nginx and gunicorn to host CTFd instances. 
 
 1. Install gunicorn from pip: `pip install gunicorn`
 2. Run `gunicorn --bind 0.0.0.0:8000 -w 4 "CTFd:create_app()"`
@@ -67,6 +67,12 @@ uwsgi is probably one of the more confusing ways of deploying CTFd, but it has n
 
 1. Run `pip install uwsgi`
 2. Run `uwsgi --socket 127.0.0.1:8000 --protocol=http -w "CTFd:create_app()"`. 
+
+Using `uwsgi` it's possible to deploy CTFd on a "subdirectory" using the following command:
+
+`uwsgi --socket 127.0.0.1:8000 --protocol=http --mount '/ctf'="CTFd:create_app()" --manage-script-name`
+
+CTFd would then be available on http://127.0.0.1:8000/ctf. This can be useful if you want to host a standard website on the main index page but still host a CTF on some subdirectory. Potentially useful for conference or workshop websites. 
 
 Some individuals have reported that the SQLAlchemy Session in CTFd is not thread safe, meaning that you should probably run `uwsgi` with `--threads 1`
 
