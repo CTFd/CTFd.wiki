@@ -54,8 +54,6 @@ You can use also docker-compose and docker to build a CTFd container:
 
 gunicorn is most likely the easiest yet performant method of deploying CTFd. It is used by the associated [Dockerfile](https://github.com/isislab/CTFd/blob/master/Dockerfile) in the repo. Currently [ctfd.io](https://ctfd.io) uses nginx and gunicorn to host CTFd instances. 
 
-##### Foreground
-
 1. Install gunicorn from pip: `pip install gunicorn`
 2. Run `gunicorn --bind 0.0.0.0:8000 -w 4 "CTFd:create_app()"`
 
