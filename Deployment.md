@@ -1,4 +1,6 @@
-There are a variety of ways to deploy CTFd using WSGI compliant servers. The Flask documentation tries not to lean towards any software setup, but there are some pitfalls to consider due to the design decisions of both Flask and these servers. The deployment configuration you choose will typically affect how many users can comfortably access your CTF. Flask deployment options are a little confusing so this page will break some of them down into simple instructions and cover the benefits or drawbacks of each option.
+There are a variety of ways to deploy CTFd using WSGI compliant servers. The Flask documentation tries not to lean towards any software setup, but there are some pitfalls to consider due to the design decisions of both Flask and these servers. The deployment configuration you choose will typically affect how many users can comfortably access your CTF. 
+
+Flask deployment options are a little confusing so this page will break some of them down into simple instructions and cover the benefits or drawbacks of each option.
 
 Also, we recommended using multiple worker/processes for whichever method you choose, since a single worker is rarely enough for more than a dozen users.
 
@@ -61,66 +63,23 @@ This will run gunicorn in the foreground.
 
 ##### Background
 
-1. Install gunicorn from apt repository: `sudo apt-get install gunicorn`
-2. Create gunicorn config file for CTFd: `sudo vim /etc/gunicorn.d/ctfd`
-
-
-```
-CONFIG = {
-    'mode': 'wsgi',
-    'working_dir': '/path/to/CTFd',
-      'python': '/usr/bin/python',
-    'user': 'daemon',
-    'group': 'daemon',
-    'args': (
-        '--bind=0.0.0.0:8000',
-        '--workers=1',
-        '--umask=0027',
-        '--log-level=info',
-        '--access-logfile=/var/log/gunicorn/ctfd_access.log',
-        'CTFd:create_app()',
-    ),
-}
-```
-
-3. Start the gunicorn service: `service gunicorn start`
-
-This will run gunicorn in the background as a service. Ensure the correct file permissions are set, so that the above user set in the config file can access CTFd files. 
+1. Install gunicorn from apt repository: `pip install gunicorn`. This is done for you by default during the CTFd installation process. 
+2. Run `gunicorn --bind 127.0.0.1:8000 -w 4 'CTFd:create_app()'`
 
 While gunicorn and uwsgi are similar, gunicorn is far easier to configure and is arguably all most CTFs need. 
 
 ## uwsgi
 
-In my opinion, uwsgi is probably one of the more confusing ways of deploying CTFd, but it has native integration with nginx and can be used with other web server with a reverse proxy. 
+uwsgi is probably one of the more confusing ways of deploying CTFd, but it has native integration with nginx and can be used with other web servers with a reverse proxy. 
 
 1. Run `pip install uwsgi`
-2. Run `uwsgi --http-socket :8080 -w CTFd:create_app() -p 4`. 
-3. Adjust the `-p 4` switch to some appropriate value, it denotes the number of processes/workers to use for serving content. `uwsgi` documentation recommends `2*number of processors+1` for this.
+2. Run `uwsgi --socket 127.0.0.1:8000 --protocol=http -w "CTFd:create_app()"`. 
 
 Some individuals have reported that the SQLAlchemy Session in CTFd is not thread safe, meaning that you should probably run `uwsgi` with `--threads 1`
 
 uwsgi does not use the standard logging mechanism most Flask devs will be used to so things like print statements will not show up in the server console. 
 
 Instead of a normal print statement, use `print >> sys.stderr, msg` to print to the console. You can also use the [--tolog](http://uwsgi-docs.readthedocs.org/en/latest/Logging.html) switch to force logging to a file. 
-
-## Tornado
-
-Using Tornado is not recommended as Flask is synchronous which nullifies most benefits Tornado would bring. But for those who wish to setup CTFd in a means which can sustain more users than Flask very quickly, Tornado will work just fine. 
-
-1. Run `pip install tornado` 
-2. Modify [`serve.py`](https://github.com/isislab/CTFd/blob/master/serve.py) as follows and run `python serve.py`: 
-
-```python
-from tornado.wsgi import WSGIContainer
-from tornado.httpserver import HTTPServer
-from tornado.ioloop import IOLoop
-from CTFd import create_app
-
-app = create_app()
-http_server = HTTPServer(WSGIContainer(app))
-http_server.listen(8080) # Change the number here to listen on a different port
-IOLoop.instance().start()
-```
 
 ## Apache + mod_wsgi
 The [Flask documentation](http://flask.pocoo.org/docs/0.10/deploying/mod_wsgi/) covers this option very well. The only exception will be that the wsgi file will look something like:
