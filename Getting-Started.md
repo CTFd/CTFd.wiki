@@ -1,12 +1,12 @@
 # Getting Started with CTFd
 
-1. Starting CTFd
-2. Setting Up
-3. Adding Your First Challenge to CTFd
-4. Adding New Pages to CTFd
-5. Saving Your CTF
+1. [Starting CTFd](#starting-ctfd)
+2. [Setting Up](#setting-up)
+3. [Adding Your First Challenge to CTFd](#adding-your-first-challenge-to-ctfd)
+4. [Adding New Pages to CTFd](#adding-new-pages-to-ctfd)
+5. [Saving Your CTF](#saving-your-ctf)
 
-## <a name="starting-ctfd"></a> Starting CTFd
+## Starting CTFd
 
 CTFd can be started a number of ways.
 
@@ -40,7 +40,7 @@ After navigating to CTFd (http://localhost:8000 or http://localhost:4000 by defa
 
 ![Setup Page](images/getting-started/setup.png)
 
-## <a name="setting-up"></a> Setting Up
+## Setting Up
 
 Upon creating the admin account, you will be redirected to the default home page. To setup your CTF further you will need to access the admin panel from the top right.
 
