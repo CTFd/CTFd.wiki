@@ -9,7 +9,7 @@ The CTFd developers will do their best to not introduce breaking changes but kee
 
 ## Plugin Architecture
 
-CTFd plugins are implemented as Python modules some CTFd specific files. 
+CTFd plugins are implemented as Python modules with some CTFd specific files. 
 
 ```
 CTFd
