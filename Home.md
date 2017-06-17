@@ -20,6 +20,8 @@ CTFd supports the [CTFTime minimal scoreboard feed feature](https://ctftime.org/
 
 CTFd supports the loading of plugins which can modify the Flask app without modifying the main application. These can be dropped into [the plugins folder](https://github.com/isislab/CTFd/tree/master/CTFd/plugins) which will be loaded on application start. 
 
+If you're interested in developing a plugin, you can read more about the plugin architecture on the [Plugins page](https://github.com/CTFd/CTFd/wiki/Plugins).
+
 Here are some example plugins:
 * [CTFd Amazon S3 Plugin](https://github.com/CTFd/CTFd-S3-plugin)
 
