@@ -7,6 +7,8 @@ CTFd features a plugin interface allowing for the modification of CTFd behavior 
 
 The CTFd developers will do their best to not introduce breaking changes but keep in mind that the plugin interface is still under development and could change. 
 
+If you have any questions/comments we're always open to discussion on the [CTFd Slack](https://slack.ctfd.io/).
+
 ## Plugin Architecture
 
 CTFd plugins are implemented as Python modules with some CTFd specific files. 
@@ -113,5 +115,177 @@ def load(app):
 
 ## Challenge Types
 
+In CTFd, there is a concept of a type of challenge. Most CTFs only ever provide challenges as a snippet of text, with some files. CTFd expands upon this and allows developers to create new challenge types which diversify what users will see. 
+
+> This is admittedly more complicated than it needs to be. There are active development efforts to streamline the development flow with Challenge Types. 
+
+Ultimately, users will still read some text, and submit some value but CTFd allows you to style and customize this so users can submit data in new ways.
+
+For example, instead of a input to submit a single flag value, you might require teams to submit multiple flags or you might create some kind of customized UI where teams need to arrange blocks in some order. 
+
+The approach used by CTFd here is to give each "type" of challenge an ID and a name. 
+
+You can see how CTFd implements its [default standard challenge here](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/__init__.py).
+
+Each challenge is implemented as a child class of the `BaseChallenge` and implements a static method named `solve`. 
+
+When a user attempts to solve a challenge, CTFd will look up the challenge type and then call the solve method as shown in the following snippet of code:
+
+```python
+            chal_class = get_chal_class(chal.type)
+            if chal_class.solve(chal, provided_key):
+                if utils.ctftime():
+                    solve = Solves(chalid=chalid, teamid=session['id'], ip=utils.get_ip(), flag=provided_key)
+                    db.session.add(solve)
+                    db.session.commit()
+                    db.session.close()
+                logger.info("[{0}] {1} submitted {2} with kpm {3} [CORRECT]".format(*data))
+                return jsonify({'status': 1, 'message': 'Correct'})
+```
+
+Every challenge type must be added to the global dictionary that specifies all challenge types:
+
+```python
+CHALLENGE_CLASSES = {
+    0: CTFdStandardChallenge
+}
+
+
+def get_chal_class(class_id):
+    cls = CHALLENGE_CLASSES.get(class_id)
+    if cls is None:
+        raise KeyError
+    return cls
+```
+
+An example challenge would look something like the following `__init__.py` script:
+
+```
+from CTFd.plugins.keys import get_key_class
+from CTFd.plugins import challenges
+from CTFd.plugins import keys
+from CTFd.models import db, Keys
+
+class NewChallenge(challenges.BaseChallenge):
+    id = 2
+    name = "new-challenge"
+
+    @staticmethod
+    def solve(chal, provided_key):
+        chal_keys = Keys.query.filter_by(chal=chal.id).all()
+        for chal_key in chal_keys:
+            if get_key_class(chal_key.key_type).compare(chal_key.flag, provided_key):
+                return True
+        return False
+
+
+def load(app):
+    challenges.CHALLENGE_CLASSES[2] = NewChallenge
+```
+
+Once new challenges are registered, CTFd will provide a dropdown allowing you to choose from all the challenges you wish to create. 
+
+![Custom Challenge Dropdown](images/plugins/custom_challenge_dropdown.png)
+
+The aforementioned handles the Python logic around new challenges but in order to fully integrate with CTFd you will need to create new Handlebars templates to give admins/teams the ability to modify/update/solve your challenge. 
+
+Each challenge requires the following files:
+
+The Handlebars template used to show the challenge to the user and the JavaScript loaded after the template:
+
+* \<challenge_name\>-challenge-modal.hbs [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/static/original/js/templates/challenges/standard/standard-challenge-modal.hbs)
+* \<challenge_name\>-challenge-script.js [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/static/original/js/templates/challenges/standard/standard-challenge-script.js)
+
+The Handlebars templates and JavaScript used to give admins an interface to create the challenge:
+
+* \<challenge_name\>-challenge-create.hbs [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/static/admin/js/templates/challenges/standard/standard-challenge-create.hbs)
+* \<challenge_name\>-challenge-create.js [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/static/admin/js/templates/challenges/standard/standard-challenge-create.js)
+
+The Handlebars templates and JavaScript used to give admins an interface to update the challenge:
+
+* \<challenge_name\>-challenge-update.hbs [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/static/admin/js/templates/challenges/standard/standard-challenge-update.hbs)
+* \<challenge_name\>-challenge-update.js [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/static/admin/js/templates/challenges/standard/standard-challenge-update.js)
+
+Within the `\<challenge_name\>-challenge-update.js` you will need to specify an `openchal()` function which loads all the necessary data from CTFd itself to populate as shown below:
+
+```javascript
+function openchal(id){
+    loadchal(id);
+    loadkeys(id);
+    loadhints(id);
+    loadtags(id);
+    loadfiles(id);
+}
+```
+
+Each template is loaded from:
+
+* CTFd/static/admin/js/templates/challenges/ **challenge_type_name**
+* CTFd/static/ **theme_name** /js/templates/challenges/ **challenge_type_name**
+
 ## Flag Types
 
+Flag types conversely are used to give developers a way to allow teams to submit flags which do not conform to a hardcoded string or a regex-able value. 
+
+The approach is very similar to Challenges with a base Flag/Key class and a global dictionary specifying all the Flag/Key types:
+
+```python
+class BaseKey(object):
+    id = None
+    name = None
+
+    @staticmethod
+    def compare(self, saved, provided):
+        return True
+        
+KEY_CLASSES = {
+    0: CTFdStaticKey,
+    1: CTFdRegexKey
+}
+
+class CTFdStaticKey(BaseKey):
+    id = 0
+    name = "static"
+
+    @staticmethod
+    def compare(saved, provided):
+        if len(saved) != len(provided):
+            return False
+        result = 0
+        for x, y in zip(saved, provided):
+            result |= ord(x) ^ ord(y)
+        return result == 0
+
+
+class CTFdRegexKey(BaseKey):
+    id = 1
+    name = "regex"
+
+    @staticmethod
+    def compare(saved, provided):
+        res = re.match(saved, provided, re.IGNORECASE)
+        return res and res.group() == provided
+
+def get_key_class(class_id):
+    cls = KEY_CLASSES.get(class_id)
+    if cls is None:
+        raise KeyError
+    return cls
+```
+
+When a challenge solution is submitted, the challenge plugin itself is responsible for:
+
+1. Loading the appropriate Key class using the `get_key_class` function. 
+2. Properly calling the static `compare()` method defined by each Key class. 
+
+This is properly implemented by the following code copied from the default standard challenge:
+
+```python
+    @staticmethod
+    def solve(chal, provided_key):
+        chal_keys = Keys.query.filter_by(chal=chal.id).all()
+        for chal_key in chal_keys:
+            if get_key_class(chal_key.key_type).compare(chal_key.flag, provided_key):
+                return True
+        return False
+```
