@@ -110,3 +110,8 @@ def load(app):
     def profile_avatars():
         raise NotImplementedError
 ```
+
+## Challenge Types
+
+## Flag Types
+
