@@ -103,7 +103,7 @@ class Avatars(db.Model):
 
     def __init__(self, team, location):
         self.target = team
-        self.requirement = location
+        self.location = location
         
 
 def load(app):
