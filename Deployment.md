@@ -22,6 +22,8 @@ For MySQL the following example can be modified and used:
 
 `mysql+pymysql://root:<YOUR_PASSWORD_HERE>@localhost/ctfd`
 
+**Note:** Due to development constraints the officially supported database is MySQL/MariaDB although development efforts will focus on feature parity between SQLite, MySQL/MariaDB, and Postgres.
+
 # Caching Server
 
 CTFd makes use of [Flask-Caching](https://pythonhosted.org/Flask-Caching/) to implement its caching logic. In [config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py#L127-L129) you can set the caching server with the following syntax:
