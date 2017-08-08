@@ -39,6 +39,28 @@ Once you have appropriately configured the secret key, database, caching server,
 ## Flask
 The absolute simplest way to deploy CTFd merely involves running `python serve.py` to start Flask's built-in debugging server. This isn't recommended for anything but debugging or a CTF with under 50 users (classroom environments). To turn off debug mode and customize the port number, [serve.py](https://github.com/isislab/CTFd/blob/master/serve.py#L3) should be modified. 
 
+If you are interested in serving CTFd under a subdirectory you can do so with the following script. Bear in mind that this still uses the development server and shouldn't be used for production. Continue to the uwsgi section to deploy CTFd on a subdirectory for production:
+
+```python
+from flask import Flask
+from CTFd import create_app
+
+app = create_app()
+
+# Relevant documents:
+# http://werkzeug.pocoo.org/docs/middlewares/
+# http://flask.pocoo.org/docs/patterns/appdispatch/
+from werkzeug.serving import run_simple
+from werkzeug.wsgi import DispatcherMiddleware
+app.config['DEBUG'] = True
+# Load a dummy app at the root URL to give 404 errors.
+# Serve app at APPLICATION_ROOT for localhost development.
+application = DispatcherMiddleware(Flask('dummy_app'), {
+    app.config['APPLICATION_ROOT']: app,
+})
+run_simple('localhost', 4000, application, use_reloader=True)
+```
+
 ## Docker
 
 You can use also docker-compose and docker to build a CTFd container:
