@@ -24,6 +24,7 @@ If you're interested in developing a plugin, you can read more about the plugin 
 
 Here are some example plugins:
 * [CTFd Amazon S3 Plugin](https://github.com/CTFd/CTFd-S3-plugin)
+* [CTFd Docker Plugin](https://github.com/CTFd/CTFd-Docker)
 
 **Themes**
 
