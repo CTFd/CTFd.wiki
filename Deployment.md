@@ -83,7 +83,7 @@ gunicorn is most likely the easiest yet performant method of deploying CTFd. It 
 
 This will run gunicorn in the foreground. To configure gunicorn to run in the background it's recommended to use an Upstart or a systemd script. 
 
-While gunicorn and uwsgi are similar, gunicorn is far easier to configure and is arguably all most CTFs need. 
+While gunicorn and uwsgi are similar, gunicorn is far easier to configure and is arguably all most CTFs need. In addition, some uwsgi users have reported issues relating to SQLAlchemy while using uwsgi. `gunicorn` is the suggested server for deploying CTFd.  
 
 ## uwsgi
 
