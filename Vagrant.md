@@ -1,5 +1,3 @@
-# Vagrant + CTFd
-
 This is a guide on how to run CTFd using the provided `Vagrantfile`.
 
 1. [Quick Start](#quick-start)
