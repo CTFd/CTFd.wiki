@@ -12,3 +12,4 @@ Although there isn't much debugging information in the tests you can see print m
 
 `nosetests -s`
 
+In addition, if you create a pull request, Travis will validate that your code is PEP8 compliant with `pep8 --ignore E501,E712 CTFd/ tests/`. 
