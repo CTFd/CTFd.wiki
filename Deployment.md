@@ -22,6 +22,8 @@ For MySQL the following example can be modified and used:
 
 `mysql+pymysql://root:<YOUR_PASSWORD_HERE>@localhost/ctfd`
 
+If CTFd is capable (due to permissions), it will create the database for you and create the tables that it requires. You can choose to create the database and then give CTFd the empty db and CTFd will create the tables that it needs to operate. 
+
 **Note:** Due to development constraints the officially supported database is MySQL/MariaDB although development efforts will focus on feature parity between SQLite, MySQL/MariaDB, and Postgres.
 
 # Caching Server
