@@ -28,7 +28,6 @@ Here are some example plugins:
 
 **Themes**
 
-CTFd supports themes! If you are to modify the original theme and throw it into the [static](https://github.com/isislab/CTFd/tree/master/CTFd/static) and [templates](https://github.com/isislab/CTFd/tree/master/CTFd/templates) folders, you will be able to change the theme from the admin configuration panel. The admin panel itself can also be themed. 
+CTFd supports themes! If you modify the [original theme](https://github.com/CTFd/CTFd/tree/master/CTFd/themes/original) and throw it into the [themes](https://github.com/CTFd/CTFd/tree/master/CTFd/themes) folder, you will be able to change the theme from the admin configuration panel. The admin panel itself can also be customized by modifying the admin theme folder.
 
-Here are some themes:
-* [United States](https://github.com/ColdHeat/UnitedStates)
+A repository to track open source CTFd themes is available [here](https://github.com/CTFd/themes).
