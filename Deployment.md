@@ -55,6 +55,11 @@ app = create_app()
 from werkzeug.serving import run_simple
 from werkzeug.wsgi import DispatcherMiddleware
 app.config['DEBUG'] = True
+
+# Configure this to whatever subdirectory you wish. 
+# You may want to put it in config.py as well.
+app.config['APPLICATION_ROOT'] = '/ctfd'
+
 # Load a dummy app at the root URL to give 404 errors.
 # Serve app at APPLICATION_ROOT for localhost development.
 application = DispatcherMiddleware(Flask('dummy_app'), {
