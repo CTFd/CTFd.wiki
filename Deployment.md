@@ -105,7 +105,7 @@ Using `uwsgi` it's possible to deploy CTFd on a "subdirectory" using the followi
 
 CTFd would then be available on http://127.0.0.1:8000/ctf. This can be useful if you want to host a standard website on the main index page but still host a CTF on some subdirectory. Potentially useful for conference or workshop websites. 
 
-Similarly you can use something similar to the following nginx configuration to achieve similar results:
+With uwsgi running you can use something similar to the following nginx configuration to point to CTFd running inside uwsgi. 
 
 ```
     location /ctf/ {
@@ -114,15 +114,13 @@ Similarly you can use something similar to the following nginx configuration to 
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Scheme $scheme;
         proxy_set_header X-Script-Name /ctf;
-        proxy_pass http://127.0.0.1:8000/ctf/;
+        proxy_pass http://127.0.0.1:8000;
     }
 ```
 
-Some individuals have reported that the SQLAlchemy Session in CTFd is not thread safe, meaning that you should probably run `uwsgi` with `--threads 1`
+**Note:** Some individuals have reported that the SQLAlchemy Session in CTFd is not thread safe, meaning that you should probably run `uwsgi` with `--threads 1`
 
-uwsgi does not use the standard logging mechanism most Flask devs will be used to so things like print statements will not show up in the server console. 
-
-Instead of a normal print statement, use `print >> sys.stderr, msg` to print to the console. You can also use the [--tolog](http://uwsgi-docs.readthedocs.org/en/latest/Logging.html) switch to force logging to a file. 
+**Note:** uwsgi does not use the standard logging mechanism most Flask devs will be used to, so things like print statements will not show up in the server console. Instead of a normal print statement, use `print >> sys.stderr, msg` to print to the console. You can also use the [--tolog](http://uwsgi-docs.readthedocs.org/en/latest/Logging.html) switch to force logging to a file. 
 
 ## Apache + mod_wsgi
 The [Flask documentation](http://flask.pocoo.org/docs/0.10/deploying/mod_wsgi/) covers this option very well. The only exception will be that the wsgi file will look something like:
