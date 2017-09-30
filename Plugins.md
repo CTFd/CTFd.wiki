@@ -5,39 +5,39 @@ CTFd features a plugin interface allowing for the modification of CTFd behavior 
 * Your modifications and plugins can be shared more easily
 * CTFd can be updated without losing any custom behavior
 
-The CTFd developers will do their best to not introduce breaking changes but keep in mind that the plugin interface is still under development and could change. 
+The CTFd developers will do their best to not introduce breaking changes but keep in mind that the plugin interface is still under development and could change.
 
 If you have any questions/comments we're always open to discussion on the [CTFd Slack](https://slack.ctfd.io/).
 
 ## Plugin Architecture
 
-CTFd plugins are implemented as Python modules with some CTFd specific files. 
+CTFd plugins are implemented as Python modules with some CTFd specific files.
 
 ```
 CTFd
 └── plugins
     └── CTFd-plugin
-        ├── README.md          # README file 
+        ├── README.md          # README file
         ├── __init__.py        # Main code file loaded by CTFd
         ├── requirements.txt   # Any requirements that need to be installed
         └── config.html        # Plugin configuration view shown to admins
 ```
 
-Effectively CTFd will look at every folder in the `CTFd/plugins` folder for the `load()` function. 
+Effectively CTFd will look at every folder in the `CTFd/plugins` folder for the `load()` function.
 
-If the `load()` function is found, CTFd will call that function with itself (as a Flask app) as a parameter (i.e. `load(app)`). This is done after CTFd has added all of its internal routes but before CTFd has fully instantiated itself. This allows plugins to modify many aspects of CTFd without having to modify CTFd itself. 
+If the `load()` function is found, CTFd will call that function with itself (as a Flask app) as a parameter (i.e. `load(app)`). This is done after CTFd has added all of its internal routes but before CTFd has fully instantiated itself. This allows plugins to modify many aspects of CTFd without having to modify CTFd itself.
 
 ## What is config.html?
 
-`config.html` exists to give plugin developers a page that is loaded by the CTFd admin panel. This page can be used to show whatever the developer wishes so it can be used to configure the plugin, show advertisements, or show gathered data. It's just an HTML file. 
+`config.html` exists to give plugin developers a page that is loaded by the CTFd admin panel. This page can be used to show whatever the developer wishes so it can be used to configure the plugin, show advertisements, or show gathered data. It's just an HTML file.
 
-The `config.html` file for a plugin is available by CTFd admins at `/admin/plugins/<plugin-folder-name>`. Thus if `config.html` is stored in `CTFd-S3-plugin`, it would be available at `/admin/plugins/CTFd-S3-plugin`. 
+The `config.html` file for a plugin is available by CTFd admins at `/admin/plugins/<plugin-folder-name>`. Thus if `config.html` is stored in `CTFd-S3-plugin`, it would be available at `/admin/plugins/CTFd-S3-plugin`.
 
-`config.html` is loaded as a Jinja template so it has access to all of the same functions and abilities that CTFd exposes to Jinja. Jinja templates are technically also capable of running arbitrary Python code but this is ancillary. 
+`config.html` is loaded as a Jinja template so it has access to all of the same functions and abilities that CTFd exposes to Jinja. Jinja templates are technically also capable of running arbitrary Python code but this is ancillary.
 
 ## Adding New Routes
 
-Adding new routes in CTFd is effectively just an exercise in writing new Flask routes. Since the plugin itself is passed the entire app, the plugin can leverage the `app.route` decorator to add new routes. 
+Adding new routes in CTFd is effectively just an exercise in writing new Flask routes. Since the plugin itself is passed the entire app, the plugin can leverage the `app.route` decorator to add new routes.
 
 A simple example is as follows:
 
@@ -57,7 +57,7 @@ def load(app):
 
 ## Modifying Existing Routes
 
-It is slightly more complicated to override existing routes in CTFd/Flask because it is not strictly supported by Flask. The approach currently used is to modify the `app.view_functions` dictionary which contains the mapping of routes to the functions used to handle them. 
+It is slightly more complicated to override existing routes in CTFd/Flask because it is not strictly supported by Flask. The approach currently used is to modify the `app.view_functions` dictionary which contains the mapping of routes to the functions used to handle them.
 
 
 ```python
@@ -71,7 +71,7 @@ from CTFd import utils
 def load(app):
     def view_challenges():
         return render_template('page.html', content="<h1>Challenges are currently closed</h1>")
-    
+
     # The format used by the view_functions dictionary is blueprint.view_function_name
     app.view_functions['challenges.challenges_view'] = view_challenges
 ```
@@ -86,7 +86,7 @@ app.url_map.add(Rule('/challenges', endpoint='challenges.challenges_view', metho
 
 ## Adding Database Tables
 
-Sometimes CTFd doesn't have enough database tables or columns to let you do what you need. In this case you can use a plugin to create a new table and then use the information in the previous two sections to create routes or modify existing routes to access your new table. 
+Sometimes CTFd doesn't have enough database tables or columns to let you do what you need. In this case you can use a plugin to create a new table and then use the information in the previous two sections to create routes or modify existing routes to access your new table.
 
 ```python
 from flask import render_template, request
@@ -104,7 +104,7 @@ class Avatars(db.Model):
     def __init__(self, team, location):
         self.target = team
         self.location = location
-        
+
 
 def load(app):
     app.db.create_all()
@@ -113,21 +113,48 @@ def load(app):
         raise NotImplementedError
 ```
 
+
+## Registering Assets
+
+Very often you will want to provide users with static assets (e.g. JS, CSS). Instead of registering handlers for them on your own, you can use the CTFd built in plugin utilities, `register_plugin_assets_directory` and `register_plugin_asset`.
+
+For example to register an entire assets directory as available to the user:
+
+```python
+from CTFd.plugins import register_plugin_assets_directory
+
+def load(app):
+    # Available at http://ctfd/plugins/test_plugin/assets/
+    register_plugin_assets_directory(app, base_path='/plugins/test_plugin/assets/')
+```
+
+
+Or to only provide a single file:
+
+```python
+from CTFd.plugins import register_plugin_asset
+
+def load(app):
+    # Available at http://ctfd/plugins/test_plugin/assets/file.js
+    register_plugin_asset(app, asset_path='/plugins/test_plugin/assets/file.js')
+```
+
+
 ## Challenge Types
 
-In CTFd, there is a concept of a type of challenge. Most CTFs only ever provide challenges as a snippet of text, with some files. CTFd expands upon this and allows developers to create new challenge types which diversify what users will see. 
+In CTFd, there is a concept of a type of challenge. Most CTFs only ever provide challenges as a snippet of text, with some files. CTFd expands upon this and allows developers to create new challenge types which diversify what users will see.
 
-> This is admittedly more complicated than it needs to be. There are active development efforts to streamline the development flow with Challenge Types. 
+> This is admittedly more complicated than it needs to be. There are active development efforts to streamline the development flow with Challenge Types.
 
 Ultimately, users will still read some text, and submit some value but CTFd allows you to style and customize this so users can submit data in new ways.
 
-For example, instead of a input to submit a single flag value, you might require teams to submit multiple flags or you might create some kind of customized UI where teams need to arrange blocks in some order. 
+For example, instead of a input to submit a single flag value, you might require teams to submit multiple flags or you might create some kind of customized UI where teams need to arrange blocks in some order.
 
-The approach used by CTFd here is to give each "type" of challenge an ID and a name. 
+The approach used by CTFd here is to give each "type" of challenge an ID and a name.
 
 You can see how CTFd implements its [default standard challenge here](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/__init__.py).
 
-Each challenge is implemented as a child class of the `BaseChallenge` and implements a static method named `solve`. 
+Each challenge is implemented as a child class of the `BaseChallenge` and implements a static method named `solve`.
 
 When a user attempts to solve a challenge, CTFd will look up the challenge type and then call the solve method as shown in the following snippet of code:
 
@@ -183,11 +210,11 @@ def load(app):
     challenges.CHALLENGE_CLASSES[2] = NewChallenge
 ```
 
-Once new challenges are registered, CTFd will provide a dropdown allowing you to choose from all the challenges you wish to create. 
+Once new challenges are registered, CTFd will provide a dropdown allowing you to choose from all the challenges you wish to create.
 
 ![Custom Challenge Dropdown](images/plugins/custom_challenge_dropdown.png)
 
-The aforementioned handles the Python logic around new challenges but in order to fully integrate with CTFd you will need to create new Handlebars templates to give admins/teams the ability to modify/update/solve your challenge. 
+The aforementioned handles the Python logic around new challenges but in order to fully integrate with CTFd you will need to create new Handlebars templates to give admins/teams the ability to modify/update/solve your challenge.
 
 Each challenge requires the following files:
 
@@ -225,7 +252,7 @@ Each template is loaded from:
 
 ## Flag Types
 
-Flag types conversely are used to give developers a way to allow teams to submit flags which do not conform to a hardcoded string or a regex-able value. 
+Flag types conversely are used to give developers a way to allow teams to submit flags which do not conform to a hardcoded string or a regex-able value.
 
 The approach is very similar to Challenges with a base Flag/Key class and a global dictionary specifying all the Flag/Key types:
 
@@ -237,7 +264,7 @@ class BaseKey(object):
     @staticmethod
     def compare(self, saved, provided):
         return True
-        
+
 KEY_CLASSES = {
     0: CTFdStaticKey,
     1: CTFdRegexKey
@@ -275,8 +302,8 @@ def get_key_class(class_id):
 
 When a challenge solution is submitted, the challenge plugin itself is responsible for:
 
-1. Loading the appropriate Key class using the `get_key_class` function. 
-2. Properly calling the static `compare()` method defined by each Key class. 
+1. Loading the appropriate Key class using the `get_key_class` function.
+2. Properly calling the static `compare()` method defined by each Key class.
 
 This is properly implemented by the following code copied from the default standard challenge:
 
