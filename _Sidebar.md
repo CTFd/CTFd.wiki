@@ -2,10 +2,10 @@
 
 [Deployment](https://github.com/CTFd/CTFd/wiki/Deployment)
 
-[Development](https://github.com/CTFd/CTFd/wiki/Development)
-
 [Getting Started](https://github.com/CTFd/CTFd/wiki/Getting-Started)
 
-[Plugins](https://github.com/CTFd/CTFd/wiki/Plugins)
+[Developing CTFd](https://github.com/CTFd/CTFd/wiki/Development)
+
+[Developing CTFd Plugins](https://github.com/CTFd/CTFd/wiki/Plugins)
 
 [Vagrant](https://github.com/CTFd/CTFd/wiki/Vagrant)
