@@ -1,3 +1,7 @@
+# Development
+
+Typically while developing CTFd, developers use the provided `serve.py` script and access CTFd at `http://localhost:4000`. 
+
 # Testing
 
 To run CTFd's tests you should install the testing modules with:
