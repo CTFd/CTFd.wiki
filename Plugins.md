@@ -220,18 +220,18 @@ Each challenge requires the following files:
 
 The Handlebars template used to show the challenge to the user and the JavaScript loaded after the template:
 
-* \<challenge_name\>-challenge-modal.hbs [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/themes/original/static/js/templates/challenges/standard/standard-challenge-modal.hbs)
-* \<challenge_name\>-challenge-script.js [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/themes/original/static/js/templates/challenges/standard/standard-challenge-script.js)
+* \<challenge_name\>-challenge-modal.hbs [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/assets/standard-challenge-modal.hbs)
+* \<challenge_name\>-challenge-modal.js [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/assets/standard-challenge-modal.js)
 
 The Handlebars templates and JavaScript used to give admins an interface to create the challenge:
 
-* \<challenge_name\>-challenge-create.hbs [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/themes/admin/static/js/templates/challenges/standard/standard-challenge-create.hbs)
-* \<challenge_name\>-challenge-create.js [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/themes/admin/static/js/templates/challenges/standard/standard-challenge-create.js)
+* \<challenge_name\>-challenge-create.hbs [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/assets/standard-challenge-create.hbs)
+* \<challenge_name\>-challenge-create.js [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/assets/standard-challenge-create.js)
 
 The Handlebars templates and JavaScript used to give admins an interface to update the challenge:
 
-* \<challenge_name\>-challenge-update.hbs [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/themes/admin/static/js/templates/challenges/standard/standard-challenge-update.hbs)
-* \<challenge_name\>-challenge-update.js [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/themes/admin/static/js/templates/challenges/standard/standard-challenge-update.js)
+* \<challenge_name\>-challenge-update.hbs [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/assets/standard-challenge-update.hbs)
+* \<challenge_name\>-challenge-update.js [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/assets/standard-challenge-update.js)
 
 Within the `\<challenge_name\>-challenge-update.js` you will need to specify an `openchal()` function which loads all the necessary data from CTFd itself to populate as shown below:
 
