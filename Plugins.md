@@ -142,39 +142,42 @@ def load(app):
 
 ## Challenge Types
 
-In CTFd, there is a concept of a type of challenge. Most CTFs only ever provide challenges as a snippet of text, with some files. CTFd expands upon this and allows developers to create new challenge types which diversify what users will see.
+In CTFd, there is a concept of a type of challenge. Most CTFs only ever provide challenges as a snippet of text alongside some files. CTFd expands upon this and allows developers to create new challenge types which diversify what users will see.
 
-> This is admittedly more complicated than it needs to be. There are active development efforts to streamline the development flow with Challenge Types.
+> This is admittedly more complicated than it needs to be in some development scenarios. There are active development efforts to streamline the development flow with Challenge Types. Join us on [Slack](https://slack.ctfd.io/) to discuss!
 
 Ultimately, users will still read some text, and submit some value but CTFd allows you to style and customize this so users can submit data in new ways.
 
-For example, instead of a input to submit a single flag value, you might require teams to submit multiple flags or you might create some kind of customized UI where teams need to arrange blocks in some order.
+For example, instead of a input to submit a single flag value, you might require teams to submit multiple flags or you might create some kind of customized UI where teams need to arrange blocks or text in some order.
 
 The approach used by CTFd here is to give each "type" of challenge an ID and a name.
 
-You can see how CTFd implements its [default standard challenge here](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/__init__.py).
+> You can see how CTFd implements its [default standard challenge here](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/__init__.py).
 
-Each challenge is implemented as a child class of the `BaseChallenge` and implements a static method named `solve`.
+Each challenge is implemented as a child class of the `BaseChallenge` and implements static methods named `attempt`, `solve`, and `fail`.
 
 When a user attempts to solve a challenge, CTFd will look up the challenge type and then call the solve method as shown in the following snippet of code:
 
 ```python
             chal_class = get_chal_class(chal.type)
-            if chal_class.solve(chal, provided_key):
-                if utils.ctftime():
-                    solve = Solves(chalid=chalid, teamid=session['id'], ip=utils.get_ip(), flag=provided_key)
-                    db.session.add(solve)
-                    db.session.commit()
-                    db.session.close()
+            status, message = chal_class.attempt(chal, request)
+            if status:  # The challenge plugin says the input is right
+                if utils.ctftime() or utils.is_admin():
+                    chal_class.solve(team=team, chal=chal, request=request)
                 logger.info("[{0}] {1} submitted {2} with kpm {3} [CORRECT]".format(*data))
-                return jsonify({'status': 1, 'message': 'Correct'})
+                return jsonify({'status': 1, 'message': message})
+            else:  # The challenge plugin says the input is wrong
+                if utils.ctftime() or utils.is_admin():
+                    chal_class.fail(team=team, chal=chal, request=request)
 ```
+
+This structure allows each Challenge Type to dictate how they are attempted, solved, and marked incorrect. 
 
 Every challenge type must be added to the global dictionary that specifies all challenge types:
 
 ```python
 CHALLENGE_CLASSES = {
-    0: CTFdStandardChallenge
+    "standard": CTFdStandardChallenge
 }
 
 
@@ -194,16 +197,68 @@ from CTFd.plugins import keys
 from CTFd.models import db, Keys
 
 class NewChallenge(challenges.BaseChallenge):
-    id = 2
-    name = "new-challenge"
+    id = "new-challenge"  # Unique identifier used to register challenges
+    name = "new-challenge"  # Name of a challenge type
+    templates = {  # Handlebars templates used for each aspect of challenge editing & viewing
+        'create': '/plugins/challenges/assets/new-challenge-challenge-create.hbs',
+        'update': '/plugins/challenges/assets/new-challenge-challenge-update.hbs',
+        'modal': '/plugins/challenges/assets/new-challenge-challenge-modal.hbs',
+    }
+    scripts = {  # Scripts that are loaded when a template is loaded
+        'create': '/plugins/challenges/assets/new-challenge-challenge-create.js',
+        'update': '/plugins/challenges/assets/new-challenge-challenge-update.js',
+        'modal': '/plugins/challenges/assets/new-challenge-challenge-modal.js',
+    }
 
     @staticmethod
-    def solve(chal, provided_key):
+    def attempt(chal, request):
+        """
+        This method is used to check whether a given input is right or wrong. It does not make any changes and should
+        return a boolean for correctness and a string to be shown to the user. It is also in charge of parsing the
+        user's input from the request itself.
+
+        :param chal: The Challenge object from the database
+        :param request: The request the user submitted
+        :return: (boolean, string)
+        """
+        provided_key = request.form['key'].strip()
         chal_keys = Keys.query.filter_by(chal=chal.id).all()
         for chal_key in chal_keys:
             if get_key_class(chal_key.key_type).compare(chal_key.flag, provided_key):
-                return True
-        return False
+                return True, 'Correct'
+        return False, 'Incorrect'
+
+    @staticmethod
+    def solve(team, chal, request):
+        """
+        This method is used to insert Solves into the database in order to mark a challenge as solved.
+
+        :param team: The Team object from the database
+        :param chal: The Challenge object from the database
+        :param request: The request the user submitted
+        :return:
+        """
+        provided_key = request.form['key'].strip()
+        solve = Solves(teamid=team.id, chalid=chal.id, ip=utils.get_ip(req=request), flag=provided_key)
+        db.session.add(solve)
+        db.session.commit()
+        db.session.close()
+
+    @staticmethod
+    def fail(team, chal, request):
+        """
+        This method is used to insert WrongKeys into the database in order to mark an answer incorrect.
+
+        :param team: The Team object from the database
+        :param chal: The Challenge object from the database
+        :param request: The request the user submitted
+        :return:
+        """
+        provided_key = request.form['key'].strip()
+        wrong = WrongKeys(teamid=team.id, chalid=chal.id, ip=utils.get_ip(request), flag=provided_key)
+        db.session.add(wrong)
+        db.session.commit()
+        db.session.close()
 
 
 def load(app):
@@ -214,7 +269,7 @@ Once new challenges are registered, CTFd will provide a dropdown allowing you to
 
 ![Custom Challenge Dropdown](images/plugins/custom_challenge_dropdown.png)
 
-The aforementioned handles the Python logic around new challenges but in order to fully integrate with CTFd you will need to create new Handlebars templates to give admins/teams the ability to modify/update/solve your challenge.
+The aforementioned code handles the Python logic around new challenges but in order to fully integrate with CTFd you will need to create new Handlebars templates to give admins/teams the ability to modify/update/solve your challenge.
 
 Each challenge requires the following files:
 
@@ -245,10 +300,29 @@ function openchal(id){
 }
 ```
 
-Each template is loaded from:
+Each challenge type plugin specifies the location of their own templates and scripts. An example is the built in [standard challenge type plugin](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/__init__.py). It specifies the URLs that the assets are located at for the user's browser to load: 
 
-* CTFd/static/admin/js/templates/challenges/ **challenge_type_name**
-* CTFd/static/ **theme_name** /js/templates/challenges/ **challenge_type_name**
+```python
+    templates = {  # Handlebars templates used for each aspect of challenge editing & viewing
+        'create': '/plugins/challenges/assets/standard-challenge-create.hbs',
+        'update': '/plugins/challenges/assets/standard-challenge-update.hbs',
+        'modal': '/plugins/challenges/assets/standard-challenge-modal.hbs',
+    }
+    scripts = {  # Scripts that are loaded when a template is loaded
+        'create': '/plugins/challenges/assets/standard-challenge-create.js',
+        'update': '/plugins/challenges/assets/standard-challenge-update.js',
+        'modal': '/plugins/challenges/assets/standard-challenge-modal.js',
+    }
+```
+
+These files are registered with Flask with the following code:
+
+```python
+from CTFd.plugins import register_plugin_assets_directory
+
+def load(app):
+    register_plugin_assets_directory(app, base_path='/plugins/challenges/assets/')
+```
 
 ## Flag Types
 
