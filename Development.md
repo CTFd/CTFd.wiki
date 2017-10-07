@@ -12,6 +12,10 @@ Then run nose with the following from root project directory:
 
 `nosetests`
 
+To run a single test you can run something similar to: 
+
+`nosetests tests.test_utils:test_ctf_started`
+
 Although there isn't much debugging information in the tests you can see print messages if you run: 
 
 `nosetests -s`
