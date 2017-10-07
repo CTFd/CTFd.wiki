@@ -233,7 +233,7 @@ The Handlebars templates and JavaScript used to give admins an interface to upda
 * \<challenge_name\>-challenge-update.hbs [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/assets/standard-challenge-update.hbs)
 * \<challenge_name\>-challenge-update.js [(Example)](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/assets/standard-challenge-update.js)
 
-Within the `\<challenge_name\>-challenge-update.js` you will need to specify an `openchal()` function which loads all the necessary data from CTFd itself to populate as shown below:
+Within the `<challenge_name>-challenge-update.js` you will need to specify an `openchal()` function which loads all the necessary data from CTFd itself to populate as shown below:
 
 ```javascript
 function openchal(id){
