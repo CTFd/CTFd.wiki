@@ -113,6 +113,24 @@ def load(app):
         raise NotImplementedError
 ```
 
+## Replacing Templates
+
+In some situations it might make sense for your plugin to replace the logic for a single page template instead of creating an entire theme.
+
+The `utils.override_template()` function allows a plugin to replace the content of a single template within CTFd such that CTFd will use the new content instead of the content in the original file. 
+
+```python
+from CTFd.utils import override_template
+import os
+
+def load(app):
+    dir_path = os.path.dirname(os.path.realpath(__file__))
+    template_path = os.path.join(dir_path, 'new-scoreboard.html')
+    override_template('scoreboard.html', open(template_path).read())
+```
+
+With this code CTFd will use `new-scoreboard.html` instead of the `scoreboard.html` file it normally would have used. 
+
 
 ## Registering Assets
 
