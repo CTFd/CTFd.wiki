@@ -21,3 +21,7 @@ Although there isn't much debugging information in the tests you can see print m
 `nosetests -s`
 
 In addition, if you create a pull request, Travis will validate that your code is PEP8 compliant with `pep8 --ignore E501,E712 CTFd/ tests/`. 
+
+# Reset
+
+If you need to wipe CTFd completely, the simplest way is often to just delete the database (CTFd/ctfd.db by default) and remove the contents of the `CTFd/uploads` folder. 
