@@ -2,6 +2,8 @@
 
 Typically while developing CTFd, developers use the provided `serve.py` script and access CTFd at `http://localhost:4000`. 
 
+Very often you will need to generate testing data so that you can exercise CTFd's behavior. The included `populate.py` script will insert randomized testing data into the CTFd database. 
+
 # Testing
 
 To run CTFd's tests you should install the testing modules with:
