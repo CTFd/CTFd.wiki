@@ -70,7 +70,7 @@ run_simple('localhost', 4000, application, use_reloader=True)
 
 ## Docker
 
-You can use also docker-compose and docker to build a CTFd container:
+You can use also docker-compose and docker to build a CTFd container. However, this is only recommended for advanced users.
 
 *In order to use docker-compose you will need a recent version of [Docker](https://docs.docker.com/engine/installation/)*
 
