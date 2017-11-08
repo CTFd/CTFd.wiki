@@ -66,9 +66,13 @@ Here you can give your challenge:
 * add any associated files
 * and a flag.
 
+Static flags are flags which are compared statically to the user's answer. If the user's answer matches exactly to your flag the user is marked correct. 
+
+Regex flags are flags which are compared using a regular expression. CTFd's regular expressions are always case insensitive. To test your regular expressions you can use the [pythex website](https://pythex.org/). 
+
 Once you're ready click the **Create** button at the bottom of the page. 
 
-If you didn't choose to hide your challenge and the CTF has started is now visible to users. 
+If you didn't choose to hide your challenge and the CTF has started, your challenge is now visible to users. 
 
 ## Adding New Pages to CTFd
 
