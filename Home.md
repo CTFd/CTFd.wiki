@@ -26,9 +26,10 @@ Here are some example plugins:
 * [CTFd Amazon S3 Plugin](https://github.com/CTFd/CTFd-S3-plugin)
 * [CTFd Docker Plugin](https://github.com/CTFd/CTFd-Docker)
 * [CTFd Push Notifications](https://github.com/CTFd/CTFd-Notify)
+* [Dynamic Scoring](https://github.com/CTFd/DynamicValueChallenge)
 
 **Themes**
 
 CTFd supports themes! If you modify the [original theme](https://github.com/CTFd/CTFd/tree/master/CTFd/themes/original) and throw it into the [themes](https://github.com/CTFd/CTFd/tree/master/CTFd/themes) folder, you will be able to change the theme from the admin configuration panel. The admin panel itself can also be customized by modifying the admin theme folder.
 
-A repository to track open source CTFd themes is available [here](https://github.com/CTFd/themes).
+A repository to track open source CTFd themes is available [here](https://github.com/CTFd/themes). Premium CTFd themes are available [here](https://ctfd.io/store)
