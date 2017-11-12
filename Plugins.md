@@ -213,7 +213,38 @@ When a user attempts to solve a challenge, CTFd will look up the challenge type 
                     chal_class.fail(team=team, chal=chal, request=request)
 ```
 
-This structure allows each Challenge Type to dictate how they are attempted, solved, and marked incorrect. The Challenge Type also dictates 
+This structure allows each Challenge Type to dictate how they are attempted, solved, and marked incorrect. 
+
+The Challenge Type also dictates the database table that it uses to store data. By default this uses the `type` column as a `polymorphic_identity` to implement [table inheritance](http://docs.sqlalchemy.org/en/latest/orm/inheritance.html#joined-table-inheritance). Effectively each child table will use the Challenges table as a parent. The child table can add whatever columns it wishes but still leverage the existing columns from the parent. 
+
+We can see in the following code that the polymorphic_identity is specified to be `dynamic` as well as the `type` parameter. We can also see the call to create_all() which will create the table in our database. 
+
+```
+class DynamicChallenge(Challenges):
+    __mapper_args__ = {'polymorphic_identity': 'dynamic'}
+    id = db.Column(None, db.ForeignKey('challenges.id'), primary_key=True)
+    initial = db.Column(db.Integer)
+    minimum = db.Column(db.Integer)
+    decay = db.Column(db.Integer)
+
+    def __init__(self, name, description, value, category, type='dynamic', minimum=1, decay=50):
+        self.name = name
+        self.description = description
+        self.value = value
+        self.initial = value
+        self.category = category
+        self.type = type
+        self.minimum = minimum
+        self.decay = decay
+
+
+def load(app):
+    app.db.create_all()
+    CHALLENGE_CLASSES['dynamic'] = DynamicValueChallenge
+    register_plugin_assets_directory(app, base_path='/plugins/DynamicValueChallenge/assets/')
+```
+
+This code creates the necessary tables for the Challenge Type plugin which should be used in addition to the staticmethods used to define the challenge's behavior. 
 
 Every challenge type must be added to the global dictionary that specifies all challenge types:
 
