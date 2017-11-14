@@ -28,11 +28,9 @@ If CTFd is capable (due to permissions), it will create the database for you and
 
 # Caching Server
 
-CTFd makes use of [Flask-Caching](https://pythonhosted.org/Flask-Caching/) to implement its caching logic. In [config.py](https://github.com/isislab/CTFd/blob/master/CTFd/config.py#L127-L129) you can set the caching server with the following syntax:
+CTFd makes use of [Flask-Caching](https://pythonhosted.org/Flask-Caching/) to implement its caching logic. In [config.py](https://github.com/CTFd/CTFd/blob/master/CTFd/config.py#L127-L129) you can set the caching server with the following syntax:
 
-`redis://user:password@localhost:6379/2`
-
-In order to use a redis caching server you'll need to change the [CACHE_TYPE](https://github.com/isislab/CTFd/blob/master/CTFd/config.py#L127) in use from `simple` to `redis`
+`redis://user:password@localhost:6379`
 
 # Deployment
 
