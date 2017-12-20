@@ -1,4 +1,4 @@
-![CTFd logo](https://raw.githubusercontent.com/CTFd/CTFd/master/CTFd/themes/original/static/img/logo.png)
+![CTFd logo](https://raw.githubusercontent.com/CTFd/CTFd/master/CTFd/themes/core/static/img/logo.png)
 
 **Welcome to CTFd** — the easy to use CTF framework that powers CSAW CTF. 
 
