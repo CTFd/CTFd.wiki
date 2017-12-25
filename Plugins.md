@@ -274,10 +274,10 @@ Each Challenge Type contains templates and scripts dictionaries which contain th
 Each challenge type plugin specifies the location of their own templates and scripts. An example is the built in [standard challenge type plugin](https://github.com/CTFd/CTFd/blob/master/CTFd/plugins/challenges/__init__.py). It specifies the URLs that the assets are located at for the user's browser to load: 
 
 ```python
-    templates = {  # Handlebars templates used for each aspect of challenge editing & viewing
-        'create': '/plugins/challenges/assets/standard-challenge-create.hbs',
-        'update': '/plugins/challenges/assets/standard-challenge-update.hbs',
-        'modal': '/plugins/challenges/assets/standard-challenge-modal.hbs',
+    templates = {  # Nunjucks templates used for each aspect of challenge editing & viewing
+        'create': '/plugins/challenges/assets/standard-challenge-create.njk',
+        'update': '/plugins/challenges/assets/standard-challenge-update.njk',
+        'modal': '/plugins/challenges/assets/standard-challenge-modal.njk',
     }
     scripts = {  # Scripts that are loaded when a template is loaded
         'create': '/plugins/challenges/assets/standard-challenge-create.js',
@@ -296,19 +296,15 @@ def load(app):
 ```
 
 
-The aforementioned code handles the Python logic around new challenges but in order to fully integrate with CTFd you will need to create new Handlebars templates to give admins/teams the ability to modify/update/solve your challenge. The [templates used by the Standard Challenge Type](https://github.com/CTFd/CTFd/tree/master/CTFd/plugins/challenges/assets) should serve as examples. 
+The aforementioned code handles the Python logic around new challenges but in order to fully integrate with CTFd you will need to create new Nunjucks templates to give admins/teams the ability to modify/update/solve your challenge. The [templates used by the Standard Challenge Type](https://github.com/CTFd/CTFd/tree/master/CTFd/plugins/challenges/assets) should serve as examples. 
 
-Each Handlebars template (.hbs) is accompanied by Javascript file (.js) which is loaded by the user's browser whenever the Handlebars template is loaded. This allows you to customize the user's viewing experience. 
+Each Nunjucks template (.njk) is accompanied by Javascript file (.js) which is loaded by the user's browser whenever the Nunjucks template is loaded. This allows you to customize the user's viewing experience. 
 
 Specifically within the `<challenge_name>-challenge-update.js` you will need to specify an `openchal()` function which loads all the necessary data from CTFd itself to populate as shown below:
 
 ```javascript
 function openchal(id){
     loadchal(id);
-    loadkeys(id);
-    loadhints(id);
-    loadtags(id);
-    loadfiles(id);
 }
 ```
 ## Flag Types
