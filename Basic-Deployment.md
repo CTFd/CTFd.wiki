@@ -17,4 +17,4 @@ CTFd can be deployed as a standard wsgi application. However, the simplest means
 3. Run `docker-compose up`
 4. You should now be able to access CTFd at http://localhost:8000
 
-If you're interested in a more advanced deployment read the Advanced Deployment page or contact [support@ctfd.io](mailto:support@ctfd.io) for an Enterprise Deployment.
+If you're interested in a more advanced deployment read the [Advanced Deployment](https://github.com/CTFd/CTFd/wiki/Advanced-Deployment) page or contact [support@ctfd.io](mailto:support@ctfd.io) for an Enterprise Deployment.
