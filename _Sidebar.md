@@ -1,6 +1,8 @@
 [Introduction](https://github.com/CTFd/CTFd/wiki)
 
-[Deployment](https://github.com/CTFd/CTFd/wiki/Deployment)
+[Basic Deployment](https://github.com/CTFd/CTFd/wiki/Basic-Deployment)
+
+[Advanced Deployment](https://github.com/CTFd/CTFd/wiki/Deployment)
 
 [Getting Started](https://github.com/CTFd/CTFd/wiki/Getting-Started)
 
