@@ -121,7 +121,7 @@ With uwsgi running you can use something similar to the following nginx configur
 **Note:** uwsgi does not use the standard logging mechanism most Flask devs will be used to, so things like print statements will not show up in the server console. Instead of a normal print statement, use `print >> sys.stderr, msg` to print to the console. You can also use the [--tolog](http://uwsgi-docs.readthedocs.org/en/latest/Logging.html) switch to force logging to a file. 
 
 ## Apache + mod_wsgi
-The [Flask documentation](http://flask.pocoo.org/docs/0.10/deploying/mod_wsgi/) covers this option very well. The only exception will be that the wsgi file will look something like:
+The [Flask documentation](http://flask.pocoo.org/docs/latest/deploying/mod_wsgi/) covers this option very well. The only exception will be that the wsgi file will look something like:
 
 ```python
 import sys
@@ -131,10 +131,10 @@ from CTFd import create_app
 application = create_app()
 ```
 
-The downside of Apache and mod_wsgi is that Apache tends to not run well on low resource web servers. I found that this option was easiest to get started with but [ctfd.io](https://ctfd.io) has since moved to nginx + gunicorn.
+The downside of Apache and mod_wsgi is that Apache tends to not run well on low resource web servers.
 
 ## Nginx + uwsgi
-Again the [Flask documentation](http://flask.pocoo.org/docs/0.10/deploying/uwsgi/#configuring-nginx) covers this option very well. The only difference is that the uwsgi command will look different, run the following in the directory of serve.py:
+Again the [Flask documentation](http://flask.pocoo.org/docs/latest/deploying/uwsgi/#configuring-nginx) covers this option very well. The only difference is that the uwsgi command will look different, run the following in the directory of serve.py:
 
 `uwsgi -s /tmp/uwsgi.sock -w 'CTFd:create_app()'`
 
