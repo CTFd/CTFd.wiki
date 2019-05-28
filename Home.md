@@ -2,7 +2,9 @@
 
 **Welcome to CTFd** — the easy to use CTF framework that powers CSAW CTF. 
 
-This wiki is where you can find information on deploying CTFd and efficiently running your CTF.
+**NOTICE**: This wiki is legacy and is being migrated to a new home at [https://docs.ctfd.io/](https://docs.ctfd.io/)
+
+~This wiki is where you can find information on deploying CTFd and efficiently running your CTF.~
 
 **Basic Installation:**
  1. `./prepare.sh` to install dependencies using apt.
