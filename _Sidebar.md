@@ -6,6 +6,4 @@
 
 [Getting Started](https://github.com/CTFd/CTFd/wiki/Getting-Started)
 
-[Developing CTFd Plugins](https://github.com/CTFd/CTFd/wiki/Plugins)
-
 [Vagrant](https://github.com/CTFd/CTFd/wiki/Vagrant)
