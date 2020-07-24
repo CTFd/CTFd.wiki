@@ -1,3 +1,5 @@
+# **NOTICE**: This wiki is deprecated! Please visit the [new documentation site](https://docs.ctfd.io/)!
+
 This is a guide on how to run CTFd using the provided `Vagrantfile`.
 
 1. [Quick Start](#quick-start)
