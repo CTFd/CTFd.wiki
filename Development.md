@@ -1,6 +1,6 @@
 # Development
 
-**NOTICE**: This wiki is legacy and is being migrated to a new home at [https://docs.ctfd.io/](https://docs.ctfd.io/)
+# **NOTICE**: This wiki is deprecated! Please visit the [new documentation site](https://docs.ctfd.io/)!
 
 Typically while developing CTFd, developers use the provided `serve.py` script and access CTFd at `http://localhost:4000`. 
 
