@@ -1,3 +1,5 @@
+# **NOTICE**: This wiki is deprecated! Please visit the [new documentation site](https://docs.ctfd.io/)!
+
 There are a variety of ways to deploy CTFd using WSGI compliant servers. The Flask documentation tries not to lean towards any software setup, but there are some pitfalls to consider due to the design decisions of both Flask and these servers. The deployment configuration you choose will typically affect how many users can comfortably access your CTF. 
 
 Flask deployment options are a little confusing so this page will break some of them down into simple instructions and cover the benefits or drawbacks of each option.
