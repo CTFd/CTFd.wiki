@@ -1,3 +1,5 @@
+# **NOTICE**: This wiki is deprecated! Please visit the [new documentation site](https://docs.ctfd.io/)!
+
 # Getting Started with CTFd
 
 1. [Starting CTFd](#starting-ctfd)
