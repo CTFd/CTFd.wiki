@@ -1,3 +1,5 @@
+# **NOTICE**: This wiki is deprecated! Please visit the [new documentation site](https://docs.ctfd.io/)!
+
 CTFd can be deployed as a standard wsgi application. However, the simplest means of deploying a CTFd instance is to use Docker Compose.
 
 1. Install [Docker](https://docs.docker.com/install/)
