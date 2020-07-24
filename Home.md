@@ -2,7 +2,7 @@
 
 **Welcome to CTFd** — the easy to use CTF framework that powers CSAW CTF. 
 
-**NOTICE**: This wiki is legacy and is being migrated to a new home at [https://docs.ctfd.io/](https://docs.ctfd.io/)
+# **NOTICE**: This wiki is deprecated! Please visit the [new documentation site](https://docs.ctfd.io/)!
 
 ~This wiki is where you can find information on deploying CTFd and efficiently running your CTF.~
 
@@ -13,10 +13,6 @@
  4. [Here](http://flask.pocoo.org/docs/0.10/deploying/) are some Flask deployment options.
  5. [Here](https://github.com/CTFd/CTFd/wiki/Basic-Deployment) are some deployment options for CTFd.
  6. You can check out the [Getting Started](https://github.com/CTFd/CTFd/wiki/Getting-Started) guide for a breakdown of some of the features you need to get started. 
-
-**CTFTime Integration:**
-
-CTFd supports the [CTFTime minimal scoreboard feed feature](https://ctftime.org/json-scoreboard-feed) by keeping the `/scores` endpoint inline with the CTFTime requirements. This means that you merely need to provide CTFTime `http://<CTF_URL>/scores` for CTFTime to have your CTF's scoreboard. `/scores` is also used by CTFd for its own scoreboard updates. 
 
 **Plugins**
 
